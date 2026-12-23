@@ -56,15 +56,15 @@ export function AdeLogo({ className, light = false }: { className?: string; ligh
 }
 
 const STATUS = {
-  approved: { label: "Approved", cls: "bg-ok-soft text-[#0B7A50]", dot: "bg-ok" },
-  pending: { label: "Waiting", cls: "bg-wait-soft text-[#8A5D00]", dot: "bg-wait" },
-  rejected: { label: "Declined", cls: "bg-no-soft text-[#B4282D]", dot: "bg-no" },
+  approved: { label: "Approved", cls: "text-[#127A4E]", dot: "bg-[#1F9D63]" },
+  pending: { label: "Waiting", cls: "text-[#9A5B00]", dot: "bg-[#F29D0C]" },
+  rejected: { label: "Declined", cls: "text-[#B4282D]", dot: "bg-[#E5484D]" },
 } as const
 
 export function StatusPill({ status, className }: { status: string; className?: string }) {
   const s = STATUS[(status as keyof typeof STATUS)] || STATUS.pending
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold", s.cls, className)}>
+    <span className={cn("inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-[5px] border border-line bg-white px-1.5 text-[11.5px] font-medium", s.cls, className)}>
       <span className={cn("h-1.5 w-1.5 rounded-full", s.dot)} />
       {s.label}
     </span>
@@ -73,4 +73,18 @@ export function StatusPill({ status, className }: { status: string; className?: 
 
 export function statusLabel(status: string) {
   return (STATUS as any)[status]?.label || status
+}
+
+/** A club's mark: a small square in its colour with its initials. Quiet enough to sit in any list. */
+export function ClubMark({ id, name, size = 20, className }: { id?: string | null; name?: string | null; size?: number; className?: string }) {
+  const c = clubColor(id)
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-flex shrink-0 items-center justify-center font-semibold tabular leading-none", className)}
+      style={{ width: size, height: size, borderRadius: Math.max(4, size * 0.24), background: c.bg, color: c.ink, fontSize: Math.max(8.5, size * 0.4), letterSpacing: "-0.02em" }}
+    >
+      {initials(name)}
+    </span>
+  )
 }

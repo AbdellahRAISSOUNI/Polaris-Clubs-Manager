@@ -105,7 +105,7 @@ export function NotificationBell({ userType }: NotificationBellProps) {
           >
             <Bell className="h-5 w-5" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-medium text-white animate-pulse">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF6B00] px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white tabular">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}

@@ -19,12 +19,14 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
         ink: { DEFAULT: "#1B1464", 2: "#2A2380", 3: "#4A44A0", soft: "#E8E9F7" },
         signal: { DEFAULT: "#FF6B00", soft: "#FFE9D9" },
-        paper: "#F4F5FB",
+        paper: "#F7F7F9",
+        line: "#E7E8ED",
+        graphite: { DEFAULT: "#0E0F1B", 2: "#565970", 3: "#8B8EA0" },
         fog: "#F3F4FA",
         ok: { DEFAULT: "#12A16B", soft: "#DDF4EA" },
         wait: { DEFAULT: "#E8A10E", soft: "#FCF0D2" },

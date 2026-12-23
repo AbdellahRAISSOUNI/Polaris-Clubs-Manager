@@ -3,27 +3,13 @@
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
-import { AlertTriangle, ArrowUpRight, Bell, CalendarDays, Check, Clock3, MapPin, X } from "lucide-react"
-import { AdeLogo, clubColor } from "@/components/ade/brand"
-import { ClubEmblem } from "@/components/ade/emblem"
-import { CampusDay, CampusScene, type CampusBooking } from "@/components/ade/campus"
+import { addDays, format, isSameDay, startOfWeek } from "date-fns"
+import { ArrowDown, CalendarRange, Check, Clock, Home, Inbox, MapPin, MessageSquare, Search, Users, X } from "lucide-react"
+import { AdeLogo, ClubMark, StatusPill } from "@/components/ade/brand"
 import { RoomsBoard, type BoardBooking } from "@/components/ade/rooms-board"
+import { cn } from "@/lib/utils"
 
 /* Every club, room and booking on this page is a made-up example. */
-
-const DAY: CampusBooking[] = [
-  { room: "studio", clubId: "c4", club: "Music Society", title: "Drum clinic", start: 9, end: 11 },
-  { room: "hall", clubId: "c7", club: "Chess Circle", title: "Blitz tournament", start: 10, end: 13 },
-  { room: "seminar", clubId: "c3", club: "Photo Club", title: "Lightroom basics", start: 11, end: 12.5 },
-  { room: "amphi", clubId: "c6", club: "Theatre Troupe", title: "Read-through", start: 14, end: 16 },
-  { room: "lab", clubId: "c2", club: "Code Lab", title: "Intro to Git", start: 15, end: 17 },
-  { room: "seminar", clubId: "c5", club: "Debate Union", title: "Weekly motion", start: 16, end: 18 },
-  { room: "hall", clubId: "c1", club: "Robotics Club", title: "Robot sumo heats", start: 17, end: 20 },
-  { room: "amphi", clubId: "c10", club: "Startup Hub", title: "Pitch night", start: 18, end: 21 },
-  { room: "lab", clubId: "c1", club: "Robotics Club", title: "Rover build night", start: 19, end: 22 },
-  { room: "studio", clubId: "c4", club: "Music Society", title: "Open jam", start: 20, end: 22 },
-  { room: "court", clubId: "c8", club: "Astronomy Club", title: "Telescope night", start: 20, end: 22 },
-]
 
 const CLUBS = [
   ["c1", "Robotics Club"], ["c2", "Code Lab"], ["c3", "Photo Club"], ["c4", "Music Society"], ["c5", "Debate Union"],
@@ -55,285 +41,228 @@ function weekBookings(dayIndex: number, base: Date): BoardBooking[] {
   }))
 }
 
-function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
+
+const hm = (iso: string) => format(new Date(iso), "HH:mm")
+
+/* ---------- the product, live: the student office's board ---------- */
+function BoardDemo() {
+  const [base, setBase] = useState<Date | null>(null)
+  const [dayIndex, setDayIndex] = useState(0)
+  const [status, setStatus] = useState<Record<string, string>>({})
+  const [selectedId, setSelectedId] = useState<string | null>("0-5")
+
+  useEffect(() => {
+    const mon = startOfWeek(new Date(), { weekStartsOn: 1 })
+    setBase(mon)
+    const today = (new Date().getDay() + 6) % 7
+    if (today < 5) setDayIndex(today)
+  }, [])
+
+  const day = base ? addDays(base, dayIndex) : null
+  const bookings = useMemo(
+    () => (day ? weekBookings(dayIndex, day).map((b) => ({ ...b, status: status[b.id] || b.status })) : []),
+    [day, dayIndex, status], // eslint-disable-line react-hooks/exhaustive-deps
   )
-}
+  const waiting = WEEK.reduce((n, d, i) => n + d.filter((r, j) => r[4] === "p" && !status[`${i}-${j}`]).length, 0)
+  const sel = bookings.find((b) => b.id === selectedId) || null
+  const room = (id: string) => ROOMS.find((r) => r.id === id)
+  const pickDay = (i: number) => {
+    setDayIndex(i)
+    const firstWaiting = WEEK[i].findIndex((r, j) => r[4] === "p" && !status[`${i}-${j}`])
+    setSelectedId(`${i}-${firstWaiting >= 0 ? firstWaiting : 0}`)
+  }
+  const free = sel ? ROOMS.filter((r) => r.id !== sel.space_id && !bookings.some((b) => b.space_id === r.id && b.status !== "rejected" && new Date(b.start_time) < new Date(sel.end_time) && new Date(b.end_time) > new Date(sel.start_time))) : []
+  const now = new Date()
 
-const CARD = "rounded-[22px] bg-white p-4 shadow-[0_1px_0_rgba(27,20,100,.06),0_18px_40px_-24px_rgba(27,20,100,.35)] ring-1 ring-ink/[0.06]"
-
-/* ---------- the three moments of a booking, drawn as the real screens ---------- */
-function AskCard() {
-  const rows: [typeof MapPin, string, string][] = [
-    [MapPin, "Room", "Lab 3"],
-    [CalendarDays, "Day", "Monday 11 January"],
-    [Clock3, "Hours", "19:00 to 22:00"],
+  const nav: [typeof Home, string, number | null, boolean][] = [
+    [Home, "Home", null, false],
+    [Inbox, "Requests", waiting, false],
+    [CalendarRange, "Campus board", null, true],
+    [MapPin, "Rooms", null, false],
+    [Users, "Clubs", null, false],
+    [MessageSquare, "Messages", null, false],
   ]
-  return (
-    <div className={CARD}>
-      <div className="flex items-center gap-2.5">
-        <ClubEmblem id="c1" name="Robotics Club" size={30} />
-        <p className="text-[13px] font-semibold text-ink">New request</p>
-      </div>
-      <div className="mt-3 space-y-2">
-        {rows.map(([Icon, k, v]) => (
-          <div key={k} className="flex items-center gap-3 rounded-xl bg-fog px-3 py-2.5">
-            <Icon className="h-4 w-4 text-ink/45" />
-            <span className="w-12 text-[12px] text-ink/50">{k}</span>
-            <span className="text-[13px] font-semibold text-ink">{v}</span>
-          </div>
-        ))}
-        <div className="rounded-xl bg-fog px-3 py-2.5 text-[13px] leading-snug text-ink/70">We need the workbenches and the 3D printer for the rover chassis.</div>
-      </div>
-      <div className="mt-3 flex h-10 items-center justify-center rounded-xl bg-signal text-[13px] font-semibold text-white">Send request</div>
-    </div>
-  )
-}
 
-function AnswerCard() {
   return (
-    <div className={CARD}>
-      <p className="text-[13px] font-semibold text-ink">Waiting for the office</p>
-      {[
-        { id: "c1", name: "Robotics Club", title: "Rover build night", when: "Mon 19:00 to 22:00", room: "Lab 3", clash: false },
-        { id: "c2", name: "Code Lab", title: "Hack night", when: "Mon 20:00 to 22:00", room: "Lab 3", clash: true },
-      ].map((r) => (
-        <div key={r.title} className="mt-3 rounded-2xl border border-ink/[0.07] p-3">
-          <div className="flex items-start gap-3">
-            <ClubEmblem id={r.id} name={r.name} size={34} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-ink">{r.title}</p>
-              <p className="text-[12px] text-ink/55">{r.name}, {r.room}, {r.when}</p>
+    <div className="overflow-hidden rounded-[12px] bg-paper shadow-[0_0_0_1px_#E1E2E8,0_2px_4px_rgba(14,15,27,.04),0_32px_64px_-24px_rgba(27,20,100,.22)]">
+      {/* window bar */}
+      <div className="flex h-9 items-center gap-1.5 border-b border-line bg-paper px-3.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#E0E1E7]" /><span className="h-2.5 w-2.5 rounded-full bg-[#E0E1E7]" /><span className="h-2.5 w-2.5 rounded-full bg-[#E0E1E7]" />
+        <span className="mx-auto text-[11.5px] font-medium text-graphite-3">ADE Clubs</span>
+      </div>
+      <div className="flex">
+        {/* sidebar */}
+        <div className="hidden w-[188px] shrink-0 flex-col px-2.5 pb-3 pt-3 lg:flex">
+          <div className="mb-3 flex h-8 items-center gap-2 px-2"><AdeLogo className="h-5" /><span className="text-[12px] text-graphite-2">Student office</span></div>
+          <div className="mb-3 flex h-8 items-center gap-2 rounded-md px-2 text-[12.5px] text-graphite-3 shadow-[0_0_0_1px_#E7E8ED]"><Search className="h-3.5 w-3.5" />Search</div>
+          {nav.map(([Icon, label, n, on]) => (
+            <div key={label} className={cn("flex h-7 items-center gap-2 rounded-md px-2 text-[12.5px]", on ? "bg-white font-medium text-graphite shadow-[0_0_0_1px_#E7E8ED]" : "text-graphite-2")}>
+              <Icon className={cn("h-3.5 w-3.5", on ? "text-graphite" : "text-graphite-3")} strokeWidth={1.8} />
+              <span className="flex-1">{label}</span>
+              {n ? <span className="rounded-[4px] bg-[#FF6B00] px-1 text-[10.5px] font-semibold leading-[16px] text-white tabular">{n}</span> : null}
+            </div>
+          ))}
+        </div>
+        {/* main sheet */}
+        <div className="min-w-0 flex-1 bg-white lg:my-2 lg:mr-2 lg:rounded-[8px] lg:shadow-[0_0_0_1px_#E7E8ED]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+            <div>
+              <div className="text-[14px] font-semibold tracking-[-0.01em] text-graphite">Campus board</div>
+              <div className="text-[12px] text-graphite-3">{day ? `Week of ${format(base!, "d MMMM")}` : "This week"}</div>
+            </div>
+            <div className="flex rounded-md border border-line bg-paper p-0.5" role="tablist" aria-label="Day">
+              {WEEKDAYS.map((d, i) => (
+                <button key={d} role="tab" aria-selected={i === dayIndex} onClick={() => pickDay(i)}
+                  className={cn("h-7 rounded-[4px] px-2.5 text-[12.5px] tabular sm:px-3", i === dayIndex ? "bg-white font-medium text-graphite shadow-[0_0_0_1px_#E7E8ED]" : "text-graphite-2 hover:text-graphite")}>
+                  {d}{base ? <span className="ml-1 hidden text-graphite-3 sm:inline">{format(addDays(base, i), "d")}</span> : null}
+                </button>
+              ))}
             </div>
           </div>
-          {r.clash && (
-            <p className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-signal-soft px-2.5 py-1.5 text-[12px] font-medium text-[#9A3C00]">
-              <AlertTriangle className="h-3.5 w-3.5" /> Lab 3 is already booked then
-            </p>
-          )}
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <span className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-ink/10 text-[12px] font-semibold text-ink"><X className="h-3.5 w-3.5" /> Decline</span>
-            <span className={`flex h-9 items-center justify-center gap-1.5 rounded-xl text-[12px] font-semibold ${r.clash ? "bg-ink/10 text-ink/40" : "bg-ink text-white"}`}><Check className="h-3.5 w-3.5" /> Approve</span>
+          <div className="flex flex-col xl:flex-row">
+            <div className="min-w-0 flex-1 overflow-x-auto px-3 pb-2 pt-3 sm:px-5">
+              <div className="min-w-[640px]">
+                {day && <RoomsBoard spaces={ROOMS} bookings={bookings} day={day} now={isSameDay(now, day) ? now : undefined} selectedId={selectedId} labelWidth={132} onSelect={(b) => setSelectedId(b.id)} />}
+              </div>
+              <div className="flex items-center gap-4 pb-1 pt-3 text-[11.5px] text-graphite-3">
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-[3px] border border-[#3B49DF]/20 bg-[#3B49DF]/10" />Approved</span>
+                <span className="flex items-center gap-1.5"><span className="ade-hatch h-2.5 w-4 rounded-[3px] border border-[#3B49DF]/40 text-[#3B49DF]/30" />Waiting for the office</span>
+              </div>
+            </div>
+            {/* detail panel */}
+            <div className="border-t border-line p-4 sm:p-5 xl:w-[260px] xl:shrink-0 xl:border-l xl:border-t-0">
+              {sel ? (
+                <motion.div key={sel.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+                  <div className="flex items-center gap-2">
+                    <ClubMark id={sel.club_id} name={sel.club_name} size={20} />
+                    <span className="truncate text-[12.5px] text-graphite-2">{sel.club_name}</span>
+                    <StatusPill status={sel.status} className="ml-auto" />
+                  </div>
+                  <h3 className="mt-3 text-[16px] font-semibold leading-snug tracking-[-0.01em] text-graphite">{sel.title}</h3>
+                  <dl className="mt-3 space-y-1.5 text-[12.5px]">
+                    <div className="flex items-center gap-2 text-graphite-2"><Clock className="h-3.5 w-3.5 text-graphite-3" /><span className="tabular">{format(new Date(sel.start_time), "EEE d MMM")}, {hm(sel.start_time)} to {hm(sel.end_time)}</span></div>
+                    <div className="flex items-center gap-2 text-graphite-2"><MapPin className="h-3.5 w-3.5 text-graphite-3" />{room(sel.space_id)?.name}, {room(sel.space_id)?.capacity} seats</div>
+                  </dl>
+                  {sel.status === "pending" ? (
+                    <>
+                      <p className="mt-4 rounded-md bg-paper px-3 py-2 text-[12px] leading-relaxed text-graphite-2">
+                        {room(sel.space_id)?.name} is free at that time.{free.length ? ` ${free[0].name} is free too.` : ""}
+                      </p>
+                      <div className="mt-4 flex gap-2">
+                        <button onClick={() => setStatus((p) => ({ ...p, [sel.id]: "rejected" }))} className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border border-line text-[12.5px] font-medium text-graphite hover:bg-paper"><X className="h-3.5 w-3.5 text-graphite-3" />Decline</button>
+                        <button onClick={() => setStatus((p) => ({ ...p, [sel.id]: "approved" }))} className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#1B1464] text-[12.5px] font-medium text-white hover:bg-[#241b7a]"><Check className="h-3.5 w-3.5" />Approve</button>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="mt-4 text-[12px] leading-relaxed text-graphite-3">
+                      {sel.status === "approved" ? `On the board for every club. ${sel.club_name} got a notification.` : `Declined. ${sel.club_name} sees your note with the answer.`}
+                    </p>
+                  )}
+                </motion.div>
+              ) : (
+                <p className="text-[12.5px] text-graphite-3">Select a booking to see it.</p>
+              )}
+            </div>
           </div>
         </div>
-      ))}
+      </div>
     </div>
   )
 }
 
-function SeenCard() {
-  const c = clubColor("c1")
-  const rows: [string, string, string, number, number][] = [
-    ["Amphitheatre A", "c10", "Founder talk", 10, 12],
-    ["Lab 3", "c1", "Rover build night", 19, 22],
-    ["Seminar Room 2", "c5", "Weekly motion", 16, 18],
-  ]
-  return (
-    <div className="relative pb-6">
-      <div className={CARD}>
-        <p className="text-[13px] font-semibold text-ink">Monday on the board</p>
-        <div className="mt-3 space-y-2">
-          {rows.map(([room, id, title, a, z]) => {
-            const cc = clubColor(id)
-            return (
-              <div key={room} className="flex items-center gap-3">
-                <span className="w-[92px] shrink-0 truncate text-[11px] font-semibold text-ink/70">{room}</span>
-                <div className="relative h-8 flex-1 rounded-lg bg-fog">
-                  <span className="absolute inset-y-1 flex items-center rounded-md px-2 text-[11px] font-semibold" style={{ left: `${((a - 8) / 14) * 100}%`, width: `${((z - a) / 14) * 100}%`, background: cc.bg, color: cc.ink }}>
-                    <span className="truncate">{title}</span>
-                  </span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-      <div className="absolute bottom-0 left-4 right-4 flex items-center gap-3 rounded-2xl bg-ink px-3.5 py-3 text-white shadow-[0_20px_40px_-18px_rgba(27,20,100,.7)]">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ background: c.bg }}><Bell className="h-4 w-4" /></span>
-        <div className="leading-tight">
-          <p className="text-[13px] font-semibold">Rover build night is approved</p>
-          <p className="text-[12px] text-white/60">Lab 3 is yours on Monday from 19:00.</p>
-        </div>
-      </div>
-    </div>
-  )
-}
+const FOR_CLUBS: [string, string][] = [
+  ["Ask for a room in a minute", "Pick the room, the day and the hours. The office has your request straight away."],
+  ["Know where every request stands", "Each one reads Waiting, Approved or Declined, with the office's note when the answer is no."],
+  ["See what's free before you ask", "The board shows every room and every club, so you never ask for a slot that's taken."],
+]
+const FOR_OFFICE: [string, string][] = [
+  ["Answer from one list", "Approve or decline each request, and add a note the club reads with your answer."],
+  ["Clashes are caught for you", "A request for a room that's already booked is flagged, and it can't be approved by mistake."],
+  ["See the whole mandate", "Which clubs used which rooms, and for how many hours, without a spreadsheet."],
+]
 
 export default function Landing() {
-  const [day, setDay] = useState(0)
-  const [base, setBase] = useState<Date | null>(null)
-  useEffect(() => {
-    const d = new Date()
-    const monday = new Date(d)
-    monday.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-    setBase(monday)
-  }, [])
-  const dayDate = useMemo(() => { if (!base) return null; const x = new Date(base); x.setDate(base.getDate() + day); return x }, [base, day])
-  const board = useMemo(() => (dayDate ? weekBookings(day, dayDate) : []), [day, dayDate])
+  const reduce = useReducedMotion()
+  const rise = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay: d, ease: [0.22, 1, 0.36, 1] } })
 
   return (
-    <div className="min-h-screen bg-white text-ink">
-      {/* top bar */}
-      <header className="absolute inset-x-0 top-0 z-40">
-        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-3" aria-label="ADE Clubs home">
-            <AdeLogo className="h-8" />
-            <span className="hidden h-5 w-px bg-ink/15 sm:block" />
-            <span className="hidden text-[14px] font-semibold text-ink/70 sm:block">Clubs</span>
+    <div className="min-h-screen bg-white text-graphite">
+      <header className="sticky top-0 z-40 border-b border-transparent bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="ADE Clubs home">
+            <AdeLogo className="h-7" />
+            <span className="text-[14px] font-semibold tracking-[-0.01em]">Clubs</span>
           </Link>
-          <nav className="flex items-center gap-1 sm:gap-2">
-            <a href="#how" className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-ink/70 hover:text-ink md:block">How it works</a>
-            <a href="#board" className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-ink/70 hover:text-ink md:block">The board</a>
-            <Link href="/login" className="ml-1 inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white transition hover:bg-ink-2">Sign in</Link>
+          <nav className="flex items-center gap-1">
+            <a href="#board" className="hidden h-8 items-center rounded-md px-3 text-[13.5px] text-graphite-2 hover:text-graphite sm:flex">Board</a>
+            <a href="#how" className="hidden h-8 items-center rounded-md px-3 text-[13.5px] text-graphite-2 hover:text-graphite sm:flex">How it works</a>
+            <Link href="/login" className="ml-2 flex h-8 items-center rounded-md bg-[#1B1464] px-3.5 text-[13.5px] font-medium text-white hover:bg-[#241b7a]">Sign in</Link>
           </nav>
         </div>
       </header>
 
-      {/* hero */}
-      <section className="relative pt-[104px] sm:pt-[120px]">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="grid items-end gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-[46px] leading-[0.95] text-ink sm:text-[72px] lg:text-[92px]"
-            >
-              Book a room for your club in a minute.
-            </motion.h1>
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="lg:pb-3">
-              <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink/65">
-                Clubs at ENSA Tétouan ask for rooms here. The ADE student office answers from one list, and everyone can see which rooms are taken, and when.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href="/login" className="inline-flex h-12 items-center rounded-full bg-signal px-6 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(255,107,0,.9)] transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                  Sign in to your club
-                </Link>
-                <a href="#how" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-ink ring-1 ring-ink/15 transition hover:ring-ink/30">See how it works</a>
-              </div>
-            </motion.div>
-          </div>
-
-          <motion.div initial={{ opacity: 0, y: 30, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }} className="mt-10 sm:mt-14">
-            <CampusDay bookings={DAY} from={16.2} />
-            <p className="mt-3 text-[12px] text-ink/45">An example day on campus. Each lit room is a club booking, shown in that club&apos;s colour.</p>
+      <main>
+        <section className="mx-auto max-w-[1160px] px-5 pt-14 sm:px-8 sm:pt-24">
+          <motion.h1 {...rise(0.02)} className="max-w-[860px] text-[40px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[64px]">
+            Every club room on campus, booked from one board.
+          </motion.h1>
+          <motion.p {...rise(0.12)} className="mt-5 max-w-[560px] text-[16.5px] leading-relaxed text-graphite-2 sm:text-[18px]">
+            For the clubs of ENSA Tétouan. A club asks for a room and a time, the student office answers in one click, and the booking shows up for everyone. No more two clubs at the same amphitheatre door.
+          </motion.p>
+          <motion.div {...rise(0.18)} className="mt-8 flex flex-wrap items-center gap-2.5">
+            <Link href="/login" className="flex h-10 items-center rounded-md bg-[#1B1464] px-4 text-[14px] font-medium text-white shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(14,15,27,.2)] hover:bg-[#241b7a]">Sign in with your club</Link>
+            <a href="#board" className="flex h-10 items-center gap-1.5 rounded-md px-3.5 text-[14px] font-medium text-graphite shadow-[0_0_0_1px_#E1E2E8] hover:bg-paper">Try the board <ArrowDown className="h-3.5 w-3.5 text-graphite-3" /></a>
           </motion.div>
-        </div>
-      </section>
 
-      {/* how it works */}
-      <section id="how" className="relative mt-24 sm:mt-32">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <Reveal>
-            <h2 className="max-w-[16ch] font-display text-[36px] leading-[1] sm:text-[56px]">One request, one answer, one board.</h2>
-          </Reveal>
-          <div className="mt-12 grid gap-14 md:grid-cols-3 md:gap-8">
-            {[
-              { n: "1", title: "The club asks", body: "Pick a room, the day and the hours. Add a note for the office if you need anything set up.", card: <AskCard /> },
-              { n: "2", title: "The office answers", body: "Requests wait in one list. When two clubs want the same room at the same time, the office sees it before saying yes.", card: <AnswerCard /> },
-              { n: "3", title: "Everyone sees it", body: "Approved rooms go on the campus board in the club's colour, and the club gets a notification.", card: <SeenCard /> },
-            ].map((s, i) => (
-              <Reveal key={s.n} delay={i * 0.08} className="flex flex-col">
-                <div className="flex items-baseline gap-3">
-                  <span className="font-display text-[44px] leading-none text-signal">{s.n}</span>
-                  <h3 className="text-[19px] font-semibold text-ink">{s.title}</h3>
-                </div>
-                <p className="mt-2 max-w-[38ch] text-[15px] leading-relaxed text-ink/60">{s.body}</p>
-                <div className="mt-6 flex-1 rounded-[28px] bg-fog p-3 sm:p-4">{s.card}</div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+        <section className="mx-auto max-w-[1320px] px-3 sm:px-6">
+          <motion.div id="board" {...(reduce ? {} : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: 0.28, ease: [0.22, 1, 0.36, 1] } })} className="mt-14 scroll-mt-20 sm:mt-16">
+            <BoardDemo />
+            <p className="mt-3 text-center text-[12.5px] text-graphite-3">This is the real board, with made-up clubs. Pick a day, select a waiting request and answer it.</p>
+          </motion.div>
+        </section>
 
-      {/* the board */}
-      <section id="board" className="mt-28 bg-ink py-20 text-white sm:mt-36 sm:py-28">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <Reveal>
-              <h2 className="max-w-[14ch] font-display text-[36px] leading-[1] sm:text-[56px]">The whole week on one board.</h2>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <p className="max-w-[40ch] text-[15px] leading-relaxed text-white/65">Rooms down the side, hours across. Solid blocks are approved. Striped blocks are still waiting for the office. Pick a day to try it.</p>
-            </Reveal>
-          </div>
-          <Reveal delay={0.12} className="mt-10">
-            <div className="rounded-[28px] bg-white p-3 text-ink sm:p-5">
-              <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]" role="tablist" aria-label="Day">
-                {WEEKDAYS.map((d, i) => (
-                  <button
-                    key={d}
-                    role="tab"
-                    aria-selected={day === i}
-                    onClick={() => setDay(i)}
-                    className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${day === i ? "bg-ink text-white" : "bg-fog text-ink/70 hover:text-ink"}`}
-                  >
-                    {d}
-                  </button>
-                ))}
-              </div>
-              <div className="hidden md:block">{dayDate && <RoomsBoard spaces={ROOMS} bookings={board} day={dayDate} />}</div>
-              <div className="md:hidden">{dayDate && <RoomsBoard spaces={ROOMS} bookings={board} day={dayDate} compact />}</div>
+        <section id="how" className="mx-auto mt-24 max-w-[1160px] scroll-mt-20 px-5 sm:mt-36 sm:px-8">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
+            <div>
+              <h2 className="max-w-[380px] text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">Two sides of the same booking.</h2>
+              <p className="mt-4 max-w-[380px] text-[15.5px] leading-relaxed text-graphite-2">Clubs and the student office sign in to their own view, and both look at the same board, so nobody works from an old message.</p>
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* club identity */}
-      <section className="py-24 sm:py-32">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
-            <Reveal>
-              <h2 className="max-w-[14ch] font-display text-[36px] leading-[1] sm:text-[56px]">Every club gets its own patch.</h2>
-              <p className="mt-5 max-w-[42ch] text-[15px] leading-relaxed text-ink/60">A colour and a badge follow each club everywhere: on the board, in the office&apos;s list and on the campus view. You can tell who has a room before you read a word. These are example clubs.</p>
-            </Reveal>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {CLUBS.map(([id, name], i) => (
-                <Reveal key={id} delay={(i % 5) * 0.05}>
-                  <div className="flex flex-col items-center gap-3 rounded-[24px] px-2 py-5 text-center" style={{ background: clubColor(id).soft }}>
-                    <ClubEmblem id={id} name={name} size={60} />
-                    <span className="text-[13px] font-semibold leading-tight text-ink">{name}</span>
-                  </div>
-                </Reveal>
+            <div className="grid gap-10 sm:grid-cols-2 sm:gap-8">
+              {([["For clubs", FOR_CLUBS], ["For the student office", FOR_OFFICE]] as const).map(([title, rows]) => (
+                <div key={title}>
+                  <h3 className="border-b border-graphite pb-3 text-[14px] font-semibold">{title}</h3>
+                  <ul>
+                    {rows.map(([lead, body]) => (
+                      <li key={lead} className="border-b border-line py-4">
+                        <div className="text-[14.5px] font-medium">{lead}</div>
+                        <p className="mt-1 text-[14px] leading-relaxed text-graphite-2">{body}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* closing */}
-      <section className="px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="relative overflow-hidden rounded-[32px] bg-ink">
-          <div className="absolute inset-0">
-            <CampusScene t={20.6} bookings={DAY} className="h-full w-full" />
+        <section className="mx-auto mt-24 max-w-[1160px] px-5 sm:mt-36 sm:px-8">
+          <div className="flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-[24px] font-semibold tracking-[-0.025em] sm:text-[28px]">Your club already has an account.</h2>
+              <p className="mt-1.5 text-[15px] text-graphite-2">Sign in with your club's account to book your next room.</p>
+            </div>
+            <Link href="/login" className="flex h-10 shrink-0 items-center rounded-md bg-[#1B1464] px-4 text-[14px] font-medium text-white hover:bg-[#241b7a]">Sign in</Link>
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/60 to-transparent" />
-          <div className="relative mx-auto flex min-h-[540px] max-w-[1280px] flex-col items-start px-6 pb-56 pt-16 sm:min-h-[620px] sm:px-10 sm:pt-24">
-            <h2 className="max-w-[15ch] font-display text-[40px] leading-[1] text-white sm:text-[64px]">Your club&apos;s account is ready.</h2>
-            <p className="mt-5 max-w-[44ch] text-[16px] leading-relaxed text-white/70">The student office sets up an account for every club. Sign in with the email it sent you, and book your first room.</p>
-            <Link href="/login" className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-signal px-6 text-[15px] font-semibold text-white transition hover:-translate-y-px">
-              Sign in to your club <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
+        </section>
+      </main>
+
+      <footer className="mx-auto mt-24 max-w-[1160px] px-5 pb-10 sm:px-8">
+        <div className="flex flex-col gap-3 border-t border-line pt-6 text-[12.5px] text-graphite-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2"><AdeLogo className="h-5 opacity-80" /><span>ADE Clubs, for the student association of ENSA Tétouan</span></div>
+          <a href="https://ma.linkedin.com/in/abdellah-raissouni-1419432a8" className="hover:text-graphite">Designed and built by Abdellah Raissouni</a>
         </div>
-        <footer className="mx-auto flex max-w-[1280px] flex-col gap-3 px-3 py-8 text-[13px] text-ink/55 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="flex items-center gap-3"><AdeLogo className="h-6" /><span>ADE, ENSA Tétouan</span></div>
-          <p>
-            Designed and built by{" "}
-            <a href="https://ma.linkedin.com/in/abdellah-raissouni-1419432a8" target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-signal">Abdellah Raissouni</a>
-          </p>
-        </footer>
-      </section>
+      </footer>
     </div>
   )
 }

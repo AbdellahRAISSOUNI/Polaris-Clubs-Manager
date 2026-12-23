@@ -117,14 +117,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   }
 
   const identity = (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 lg:bg-white/[0.06] max-lg:bg-paper max-lg:text-ink">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-signal font-display text-[13px] text-white">
+    <div className="flex h-9 items-center gap-2.5 px-2">
+      <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-[#1B1464] text-[8.5px] font-semibold text-white">
         {(adminUser?.name || "Office").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
       </span>
-      <div className="min-w-0">
-        <div className="truncate text-[14px] font-semibold">{adminUser?.name || "Student office"}</div>
-        <div className="text-[12px] opacity-60">Approves room bookings</div>
-      </div>
+      <span className="truncate text-[13.5px] font-medium text-graphite">{adminUser?.name || "Student office"}</span>
     </div>
   )
 
@@ -137,7 +134,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         topRight={<><NotificationBell userType="admin" /><ThemeToggle /></>}
         onLogout={handleLogout}
       >
-        <div className="px-4 py-6 sm:px-8 lg:px-10 lg:py-9">{children}</div>
+        <div className="px-4 py-5 sm:px-8 lg:px-10 lg:py-8">{children}</div>
       </AppShell>
     </NotificationsProvider>
   )

@@ -1,11 +1,10 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google"
+import { Onest } from "next/font/google"
 import "./globals.css"
 import { Providers } from "./providers"
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-display", display: "swap" })
-const body = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-body", display: "swap" })
+const onest = Onest({ subsets: ["latin"], variable: "--font-body", display: "swap" })
 
 export const metadata: Metadata = {
   title: 'ADE Clubs | ENSA Tétouan',
@@ -25,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${display.variable} ${body.variable} font-sans`}>
+      <body className={`${onest.variable} font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

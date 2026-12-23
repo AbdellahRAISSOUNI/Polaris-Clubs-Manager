@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Home, Settings, Bell, MessageSquare, Users, Ticket, CalendarRange } from "lucide-react"
 import { AppShell, type ShellItem } from "@/components/ade/app-shell"
-import { ClubEmblem } from "@/components/ade/emblem"
+import { ClubMark } from "@/components/ade/brand"
 import { ReservationForm } from "@/components/reservation-form"
 import { toast } from "sonner"
 import { clearStorage, getClubId } from "@/lib/storage"
@@ -86,12 +86,9 @@ export default function ClubLayout({
   }
 
   const identity = (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-paper p-3">
-      <ClubEmblem id={clubId} name={club?.name} size={34} />
-      <div className="min-w-0">
-        <div className="truncate text-[14px] font-semibold text-ink">{club?.name || "Your club"}</div>
-        <div className="text-[12px] text-muted-foreground">Signed in as the club</div>
-      </div>
+    <div className="flex h-9 items-center gap-2.5 px-2">
+      <ClubMark id={clubId} name={club?.name} size={20} />
+      <span className="truncate text-[13.5px] font-medium text-graphite">{club?.name || "Your club"}</span>
     </div>
   )
 
@@ -102,7 +99,7 @@ export default function ClubLayout({
         items={items}
         identity={identity}
         topRight={<NotificationBell userType="club" />}
-        action={{ label: "Book a space", onClick: () => setBooking(true) }}
+        action={{ label: "Book a room", onClick: () => setBooking(true) }}
         onLogout={handleLogout}
       >
         {children}

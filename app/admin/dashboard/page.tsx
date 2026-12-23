@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { format, isSameDay, addDays, differenceInMinutes, startOfDay } from "date-fns"
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Clock, MapPin, X } from "lucide-react"
+import { AlertTriangle, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { AdminLayout } from "@/components/admin-layout"
 import { useAdminUser } from "@/hooks/useAdminUser"
 import { successNotification, errorNotification } from "@/lib/notifications"
@@ -12,9 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getCurrentPeriod, getPreviousPeriod, type TimePeriod } from "@/lib/time-periods-client"
-import { StatusPill, clubColor } from "@/components/ade/brand"
-import { ClubEmblem } from "@/components/ade/emblem"
-import { CampusScene, type CampusBooking, type RoomKey } from "@/components/ade/campus"
+import { ClubMark, StatusPill, clubColor } from "@/components/ade/brand"
 import { RoomsBoard } from "@/components/ade/rooms-board"
 import { cn } from "@/lib/utils"
 
@@ -77,22 +75,6 @@ export default function AdminDashboard() {
   const spaceName = (id: string) => spaces.find((s) => s.id === id)?.name || "Room"
   const clash = (r: Reservation) => reservations.find((o) => o.id !== r.id && o.status === "approved" && o.space_id === r.space_id && new Date(o.start_time) < new Date(r.end_time) && new Date(o.end_time) > new Date(r.start_time))
 
-  const roomKey = (name?: string): RoomKey | null => {
-    const n = (name || "").toLowerCase()
-    if (n.includes("amphi")) return "amphi"
-    if (n.includes("hall")) return "hall"
-    if (n.includes("lab")) return "lab"
-    if (n.includes("studio") || n.includes("music")) return "studio"
-    if (n.includes("seminar")) return "seminar"
-    if (n.includes("court") || n.includes("terrain")) return "court"
-    return null
-  }
-  const hourOf = (iso: string) => { const d = new Date(iso); return d.getHours() + d.getMinutes() / 60 }
-  const sceneT = Math.min(22, Math.max(8, now.getHours() + now.getMinutes() / 60))
-  const sceneBookings: CampusBooking[] = todays
-    .map((r) => ({ room: roomKey(r.space_name || spaceName(r.space_id)), clubId: r.club_id, club: r.club_name || "", title: r.title, start: hourOf(r.start_time), end: hourOf(r.end_time) }))
-    .filter((b): b is CampusBooking => !!b.room)
-
   const ranking = useMemo(() => {
     const m = new Map<string, { id: string; name: string; n: number; h: number }>()
     approved.forEach((r) => {
@@ -117,145 +99,138 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout>
-      <div className="mx-auto max-w-[1220px]">
-        {/* Hero: the campus as it is right now */}
-        <section className="relative overflow-hidden rounded-[28px] bg-ink text-white">
-          <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[1220/420]">
-            <CampusScene t={sceneT} bookings={sceneBookings} className="absolute inset-0 h-full w-full" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent max-sm:bg-gradient-to-b max-sm:from-ink/90 max-sm:via-ink/30" />
-            <div className="absolute right-5 top-5 sm:right-8 sm:top-8">
-                <Select value={scope} onValueChange={(v) => setScope(v as any)}>
-                <SelectTrigger aria-label="Period" className="hidden h-9 w-[160px] rounded-full border-white/15 bg-white/10 text-[13px] text-white backdrop-blur sm:flex"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="current">This mandate</SelectItem>
-                  <SelectItem value="previous">Last mandate</SelectItem>
-                  <SelectItem value="all">All time</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="absolute left-5 right-5 top-5 sm:left-8 sm:top-8 sm:max-w-[520px]">
-              <p className="text-[13px] font-medium text-white/70">{format(now, "EEEE d MMMM")}, {format(now, "HH:mm")}</p>
-              <h1 className="mt-2 font-display text-[30px] leading-[0.98] sm:text-[52px]">
-                {queue.length ? `${queue.length} request${queue.length > 1 ? "s" : ""} to review` : "All caught up"}
-              </h1>
-              <p className="mt-3 max-w-sm text-[14.5px] text-white/75">
-                {liveNow.length ? `${liveNow.length} room${liveNow.length > 1 ? "s" : ""} in use right now, ${todays.length} bookings today.` : `${todays.length} approved bookings today.`}
-              </p>
-            </div>
+      <div className="mx-auto max-w-[1120px]">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[13px] tabular text-graphite-3">{format(now, "EEEE d MMMM, HH:mm")}</p>
+            <h1 className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.025em] text-graphite">
+              {loading ? "Requests" : queue.length ? `${queue.length} request${queue.length > 1 ? "s" : ""} to review` : "All caught up"}
+            </h1>
+            <p className="mt-1.5 text-[14px] text-graphite-2">
+              {liveNow.length ? `${liveNow.length} room${liveNow.length > 1 ? "s are" : " is"} in use right now, and ${todays.length} bookings are approved for today.` : `${todays.length} bookings are approved for today.`}
+            </p>
           </div>
-            <div className="relative flex gap-3 p-3 sm:absolute sm:bottom-7 sm:left-8 sm:p-0">
-              <div className="grid flex-1 grid-cols-3 gap-2 sm:flex">
-                {[
-                  { n: approved.length, l: "approved" },
-                  { n: `${approvalRate}%`, l: "approval rate" },
-                  { n: activeClubs, l: "active clubs" },
-                ].map((x) => (
-                  <div key={x.l} className="rounded-2xl bg-white/[0.12] px-3.5 py-2.5 backdrop-blur-md sm:px-4">
-                    <div className="font-display text-[22px] leading-none tabular sm:text-[26px]">{loading ? "–" : x.n}</div>
-                    <div className="mt-1 text-[11.5px] font-medium text-white/70">{x.l}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-        </section>
+          <Select value={scope} onValueChange={(v) => setScope(v as any)}>
+            <SelectTrigger aria-label="Period" className="h-8 w-[148px] rounded-md border-line bg-white text-[13px] shadow-none"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="current">This mandate</SelectItem>
+              <SelectItem value="previous">Last mandate</SelectItem>
+              <SelectItem value="all">All time</SelectItem>
+            </SelectContent>
+          </Select>
+        </header>
 
         {error && (
-          <div className="mt-5 flex items-center justify-between rounded-2xl bg-no-soft px-4 py-3 text-[14px] text-[#B4282D]">{error}<Button size="sm" variant="outline" onClick={load}>Try again</Button></div>
+          <div className="mt-5 flex items-center justify-between gap-3 rounded-lg border border-[#F3C9CB] bg-[#FDF3F3] px-4 py-2.5 text-[13.5px] text-[#B4282D]">{error}<Button size="sm" variant="outline" onClick={load}>Try again</Button></div>
         )}
 
-        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1.25fr_1fr]">
+        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
           {/* Queue */}
-          <section className="rounded-[22px] border border-border bg-white p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-[22px]">Waiting for you</h3>
-              <Link href="/admin/all-reservations" className="flex items-center gap-1 text-[13px] font-semibold text-ink/70 hover:text-ink">All requests <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+          <section>
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-[14px] font-semibold text-graphite">Waiting for an answer</h3>
+              <Link href="/admin/all-reservations" className="flex items-center gap-1 text-[13px] font-medium text-graphite-2 hover:text-graphite">All requests <ArrowUpRight className="h-3.5 w-3.5" /></Link>
             </div>
             {loading ? (
-              <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-paper" />)}</div>
+              <div className="space-y-px">{[0, 1, 2].map((i) => <div key={i} className="h-[76px] animate-pulse bg-paper" />)}</div>
             ) : queue.length === 0 ? (
-              <div className="rounded-2xl bg-paper px-5 py-10 text-center">
-                <p className="font-display text-[20px]">Nothing to review</p>
-                <p className="mt-1 text-[13.5px] text-muted-foreground">New requests from clubs land here first.</p>
-              </div>
+              <div className="border-t border-line py-8 text-[13.5px] text-graphite-2">Nothing to review. New requests from clubs land here first.</div>
             ) : (
-              <ul className="divide-y divide-ink/[0.07]">
-                {queue.slice(0, 5).map((r) => {
-                  const c = clubColor(r.club_id)
+              <ul className="border-t border-line">
+                {queue.slice(0, 6).map((r) => {
                   const hit = clash(r)
                   return (
-                    <li key={r.id} className="relative">
-                      <div className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
-                        <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setPeek(r)}>
-                          <ClubEmblem id={r.club_id} name={r.club_name} size={42} />
+                    <li key={r.id} className="border-b border-line">
+                      <div className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:gap-4">
+                        <button className="flex min-w-0 flex-1 items-start gap-3 text-left" onClick={() => setPeek(r)}>
+                          <ClubMark id={r.club_id} name={r.club_name} size={28} className="mt-0.5" />
                           <div className="min-w-0">
-                            <div className="truncate text-[14.5px] font-semibold">{r.title}</div>
-                            <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-muted-foreground">
-                              <span>{r.club_name}</span>
-                              <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{format(new Date(r.start_time), "EEE d")}, {t(r.start_time)} to {t(r.end_time)}</span>
-                              <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{r.space_name || spaceName(r.space_id)}</span>
+                            <div className="flex items-baseline gap-2">
+                              <span className="truncate text-[14px] font-medium text-graphite">{r.title}</span>
+                              <span className="hidden truncate text-[13px] text-graphite-3 sm:inline">{r.club_name}</span>
                             </div>
-                            {hit && <div className="mt-1.5 inline-flex rounded-full bg-no-soft px-2.5 py-0.5 text-[12px] font-semibold text-[#B4282D]">{r.space_name || spaceName(r.space_id)} is booked by {hit.club_name}, {t(hit.start_time)} to {t(hit.end_time)}</div>}
+                            <div className="mt-0.5 text-[13px] tabular text-graphite-2">
+                              <span className="sm:hidden">{r.club_name}, </span>{format(new Date(r.start_time), "EEE d MMM")}, {t(r.start_time)} to {t(r.end_time)}, {r.space_name || spaceName(r.space_id)}
+                            </div>
+                            {hit && (
+                              <div className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-[#B4282D]">
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                <span>Clashes with {hit.club_name}, {t(hit.start_time)} to {t(hit.end_time)}</span>
+                              </div>
+                            )}
                           </div>
                         </button>
-                        <div className="flex gap-2 sm:shrink-0">
-                          <button disabled={acting === r.id} onClick={() => { setDecline(r); setNote("") }} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-3 text-[13px] font-semibold text-ink hover:border-no hover:text-[#B4282D] sm:flex-none">
-                            <X className="h-4 w-4" />Decline
+                        <div className="flex gap-2 pl-10 sm:shrink-0 sm:pl-0">
+                          <button disabled={acting === r.id} onClick={() => { setDecline(r); setNote("") }} className="flex h-8 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-[13px] font-medium text-graphite hover:border-[#D5D7DF] hover:bg-paper">
+                            <X className="h-3.5 w-3.5 text-graphite-3" />Decline
                           </button>
-                          <button disabled={acting === r.id || !!hit} onClick={() => setStatus(r, "approved")} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13px] font-semibold text-white hover:bg-ink-2 disabled:opacity-40 sm:flex-none">
-                            <Check className="h-4 w-4" />Approve
+                          <button disabled={acting === r.id || !!hit} title={hit ? "Room already booked at that time" : undefined} onClick={() => setStatus(r, "approved")} className="flex h-8 items-center gap-1.5 rounded-md bg-[#1B1464] px-3 text-[13px] font-medium text-white hover:bg-[#241b7a] disabled:cursor-not-allowed disabled:bg-[#C9CAD6]">
+                            <Check className="h-3.5 w-3.5" />Approve
                           </button>
                         </div>
                       </div>
                     </li>
                   )
                 })}
-                {queue.length > 5 && <li className="pt-1 text-center text-[13px] font-semibold text-muted-foreground">{queue.length - 5} more in All requests</li>}
               </ul>
             )}
+            {queue.length > 6 && <Link href="/admin/all-reservations" className="mt-3 inline-block text-[13px] font-medium text-graphite-2 hover:text-graphite">{queue.length - 6} more in All requests</Link>}
           </section>
 
-          {/* Numbers + most active */}
-          <div className="grid content-start gap-5">
-            <section className="rounded-[22px] border border-border bg-white p-4 sm:p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-display text-[22px]">Most room time</h3>
-                <span className="text-[12px] font-semibold text-muted-foreground">approved hours</span>
+          <aside className="grid gap-8">
+            <section>
+              <h3 className="mb-2 text-[14px] font-semibold text-graphite">This mandate</h3>
+              <dl className="border-t border-line text-[13.5px]">
+                {[
+                  ["Approved bookings", approved.length],
+                  ["Approval rate", `${approvalRate}%`],
+                  ["Active clubs", activeClubs],
+                ].map(([k, v]) => (
+                  <div key={k as string} className="flex items-center justify-between border-b border-line py-2.5">
+                    <dt className="text-graphite-2">{k}</dt>
+                    <dd className="font-medium tabular text-graphite">{loading ? "…" : v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <section>
+              <div className="mb-2 flex items-baseline justify-between">
+                <h3 className="text-[14px] font-semibold text-graphite">Most room time</h3>
+                <span className="text-[12.5px] text-graphite-3">hours approved</span>
               </div>
-              <ul className="space-y-3">
-                {ranking.map((r) => {
-                  const c = clubColor(r.id)
-                  return (
-                    <li key={r.id} className="flex items-center gap-3">
-                      <ClubEmblem id={r.id} name={r.name} size={32} />
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-1 flex justify-between text-[13px] font-semibold"><span className="truncate">{r.name}</span><span className="tabular text-muted-foreground">{Math.round(r.h)} h</span></div>
-                        <div className="h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full" style={{ width: `${(r.h / maxH) * 100}%`, background: c.bg }} /></div>
-                      </div>
-                    </li>
-                  )
-                })}
-                {!ranking.length && !loading && <li className="text-[13px] text-muted-foreground">No approved bookings in this period yet.</li>}
+              <ul className="border-t border-line">
+                {ranking.map((r) => (
+                  <li key={r.id} className="border-b border-line py-2.5">
+                    <div className="flex items-center gap-2.5 text-[13.5px]">
+                      <ClubMark id={r.id} name={r.name} size={18} />
+                      <span className="flex-1 truncate text-graphite">{r.name}</span>
+                      <span className="tabular text-graphite-2">{Math.round(r.h)}</span>
+                    </div>
+                    <div className="ml-[28px] mt-1.5 h-[3px] rounded-full bg-paper"><div className="h-full rounded-full" style={{ width: `${(r.h / maxH) * 100}%`, background: clubColor(r.id).bg }} /></div>
+                  </li>
+                ))}
+                {!ranking.length && !loading && <li className="py-3 text-[13px] text-graphite-2">No approved bookings in this period yet.</li>}
               </ul>
             </section>
-          </div>
+          </aside>
         </div>
 
         {/* Board */}
-        <section className="mt-5 rounded-[22px] border border-border bg-white p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <section className="mt-10">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h3 className="font-display text-[22px]">Rooms on {isSameDay(day, now) ? "today" : format(day, "EEEE d MMM")}</h3>
-              <p className="mt-0.5 text-[12.5px] text-muted-foreground">Striped blocks are waiting for your answer. Tap one to see it.</p>
+              <h3 className="text-[14px] font-semibold text-graphite">Rooms {isSameDay(day, now) ? "today" : format(day, "EEEE d MMM")}</h3>
+              <p className="mt-0.5 text-[13px] text-graphite-2">Hatched blocks are waiting for your answer. Select one to see it.</p>
             </div>
-            <div className="flex items-center gap-1 rounded-xl bg-paper p-1">
-              <button aria-label="Previous day" onClick={() => setDay((d) => addDays(d, -1))} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white"><ChevronLeft className="h-4 w-4" /></button>
-              <button onClick={() => setDay(startOfDay(now))} className={cn("h-8 rounded-lg px-3 text-[12.5px] font-semibold", isSameDay(day, now) ? "bg-white shadow-sm" : "hover:bg-white")}>Today</button>
-              <button aria-label="Next day" onClick={() => setDay((d) => addDays(d, 1))} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white"><ChevronRight className="h-4 w-4" /></button>
+            <div className="flex items-center rounded-md border border-line bg-white">
+              <button aria-label="Previous day" onClick={() => setDay((d) => addDays(d, -1))} className="flex h-8 w-8 items-center justify-center text-graphite-2 hover:text-graphite"><ChevronLeft className="h-4 w-4" /></button>
+              <button onClick={() => setDay(startOfDay(now))} className={cn("h-8 border-x border-line px-3 text-[13px]", isSameDay(day, now) ? "font-medium text-graphite" : "text-graphite-2 hover:text-graphite")}>Today</button>
+              <button aria-label="Next day" onClick={() => setDay((d) => addDays(d, 1))} className="flex h-8 w-8 items-center justify-center text-graphite-2 hover:text-graphite"><ChevronRight className="h-4 w-4" /></button>
             </div>
           </div>
-          <div className="-mx-1 overflow-x-auto px-1">
-            <div className="min-w-[760px]">
-              <RoomsBoard spaces={spaces} bookings={reservations} day={day} now={now} onSelect={(b) => setPeek(b as Reservation)} />
+          <div className="overflow-x-auto rounded-[10px] border border-line">
+            <div className="min-w-[760px] px-4 pb-1 pt-3">
+              <RoomsBoard spaces={spaces} bookings={reservations} day={day} now={now} selectedId={peek?.id} onSelect={(b) => setPeek(b as Reservation)} />
             </div>
           </div>
         </section>
@@ -263,19 +238,19 @@ export default function AdminDashboard() {
 
       {/* Peek */}
       <Dialog open={!!peek} onOpenChange={(o) => !o && setPeek(null)}>
-        <DialogContent className="max-w-md rounded-3xl">
+        <DialogContent className="max-w-md rounded-xl">
           {peek && (
             <>
               <DialogHeader>
-                <div className="mb-2 flex items-center gap-3"><ClubEmblem id={peek.club_id} name={peek.club_name} size={28} /><StatusPill status={peek.status} /></div>
-                <DialogTitle className="font-display text-[22px] leading-tight">{peek.title}</DialogTitle>
+                <div className="mb-2 flex items-center gap-3"><ClubMark id={peek.club_id} name={peek.club_name} size={22} /><StatusPill status={peek.status} /></div>
+                <DialogTitle className="text-[18px] font-semibold leading-tight tracking-[-0.015em]">{peek.title}</DialogTitle>
                 <DialogDescription>{peek.club_name} · {format(new Date(peek.start_time), "EEEE d MMMM")} · {t(peek.start_time)} to {t(peek.end_time)} · {peek.space_name || spaceName(peek.space_id)}</DialogDescription>
               </DialogHeader>
               {peek.description && <p className="text-[14px] text-muted-foreground">{peek.description}</p>}
               {peek.status === "pending" && (
                 <DialogFooter className="gap-2 sm:gap-2">
-                  <Button variant="outline" className="rounded-xl" onClick={() => { setDecline(peek); setPeek(null) }}>Decline</Button>
-                  <Button className="rounded-xl" disabled={!!clash(peek)} onClick={() => { setStatus(peek, "approved"); setPeek(null) }}>Approve</Button>
+                  <Button variant="outline" className="rounded-md" onClick={() => { setDecline(peek); setPeek(null) }}>Decline</Button>
+                  <Button className="rounded-md bg-[#1B1464] hover:bg-[#241b7a]" disabled={!!clash(peek)} onClick={() => { setStatus(peek, "approved"); setPeek(null) }}>Approve</Button>
                 </DialogFooter>
               )}
             </>
@@ -285,7 +260,7 @@ export default function AdminDashboard() {
 
       {/* Decline with a note */}
       <Dialog open={!!decline} onOpenChange={(o) => !o && setDecline(null)}>
-        <DialogContent className="max-w-md rounded-3xl">
+        <DialogContent className="max-w-md rounded-xl">
           <DialogHeader>
             <DialogTitle>Decline {decline?.title}?</DialogTitle>
             <DialogDescription>{decline?.club_name} sees your note with the answer, so say what would work instead.</DialogDescription>

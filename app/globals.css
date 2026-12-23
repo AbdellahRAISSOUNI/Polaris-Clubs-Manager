@@ -5,26 +5,26 @@
 @layer base {
   :root {
     /* ADE brand: navy ink and signal orange from the logo */
-    --background: 230 33% 97%;
-    --foreground: 243 66% 14%;
+    --background: 240 11% 98%;
+    --foreground: 236 32% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 243 66% 14%;
+    --card-foreground: 236 32% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 243 66% 14%;
+    --popover-foreground: 236 32% 8%;
     --primary: 244 67% 24%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 232 40% 94%;
+    --secondary: 230 16% 95%;
     --secondary-foreground: 244 67% 24%;
-    --muted: 232 33% 95%;
-    --muted-foreground: 235 14% 44%;
+    --muted: 230 16% 96%;
+    --muted-foreground: 232 11% 39%;
     --accent: 25 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 358 76% 59%;
     --destructive-foreground: 0 0% 100%;
-    --border: 232 28% 89%;
-    --input: 232 28% 87%;
+    --border: 230 13% 91%;
+    --input: 230 12% 86%;
     --ring: 25 100% 50%;
-    --radius: 0.875rem;
+    --radius: 0.5rem;
     --ink: #1B1464;
     --ink-2: #2A2380;
     --signal: #FF6B00;
@@ -265,7 +265,8 @@
 
 /* ADE display type: Archivo stretched wide, echoing the logo */
 @layer utilities {
-  .font-display { font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.035em; font-variation-settings: "opsz" 96; }
+  .font-display { font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.03em; }
+  .ade-hatch { background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 6px); }
   .font-wide { font-stretch: 112%; }
   .tabular { font-variant-numeric: tabular-nums; }
   .ade-flag { transform-box: fill-box; transform-origin: left center; animation: ade-flag 2.6s ease-in-out infinite; }
