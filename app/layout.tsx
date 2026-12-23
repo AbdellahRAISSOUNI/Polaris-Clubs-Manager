@@ -1,15 +1,14 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Archivo } from "next/font/google"
 import "./globals.css"
 import { Providers } from "./providers"
 
-const inter = Inter({ subsets: ["latin"] })
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" })
 
 export const metadata: Metadata = {
-  title: 'ADE ENSA Tetouan | Smart Club Management',
-  description: 'ADE ENSA Tetouan - The ultimate platform for managing club spaces, scheduling events, and collaborating seamlessly.',
-  generator: 'v0.dev',
+  title: 'ADE Clubs | ENSA Tétouan',
+  description: 'Book campus rooms for your club, follow every request, and see the whole week on one board.',
   icons: {
     icon: [
       { url: '/images/polaris-logo.png', sizes: 'any' }
@@ -25,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className={`${archivo.variable} font-sans`}>
         <Providers>{children}</Providers>
       </body>
     </html>

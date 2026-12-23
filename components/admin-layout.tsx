@@ -4,14 +4,12 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Filter, ShieldCheck, LogOut, Bell } from "lucide-react"
+import { Home, Inbox, Users, MapPin, PieChart, MessageSquare, Bell, Contact, Settings } from "lucide-react"
+import { AppShell, type ShellItem } from "@/components/ade/app-shell"
+import { MessagingProvider } from "@/lib/messaging-context"
+import { MessageIndicator } from "@/components/messaging/MessageIndicator"
 import { useRouter, usePathname } from "next/navigation"
 import { useToast } from "@/components/ui/use-toast"
-import { AdminSidebar } from "@/components/admin-sidebar"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { getAdminId } from "@/lib/storage"
 import { NotificationBell } from "@/components/notification-bell"
@@ -95,92 +93,52 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     }
   }
 
+  const items: ShellItem[] = [
+    { href: "/admin/dashboard", label: "Today", icon: Home, tab: true },
+    { href: "/admin/all-reservations", label: "Requests", icon: Inbox, tab: true },
+    { href: "/admin/clubs", label: "Clubs", icon: Users, tab: true },
+    { href: "/admin/spaces", label: "Spaces", icon: MapPin, tab: true },
+    { href: "/admin/analytics", label: "Analytics", icon: PieChart },
+    {
+      href: "/admin/messages", label: "Messages", icon: MessageSquare,
+      extra: adminId ? (
+        <MessagingProvider userId={adminId} userType="admin">
+          <MessageIndicator userId={adminId} userType="admin" />
+        </MessagingProvider>
+      ) : undefined,
+    },
+    { href: "/admin/notifications", label: "Notifications", icon: Bell },
+    { href: "/admin/contact", label: "Club contacts", icon: Contact },
+    { href: "/admin/settings", label: "Settings", icon: Settings },
+  ]
+
   if (!adminId) {
     return null
   }
 
+  const identity = (
+    <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 lg:bg-white/[0.06] max-lg:bg-paper max-lg:text-ink">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-signal font-display text-[13px] text-white">
+        {(adminUser?.name || "Office").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+      </span>
+      <div className="min-w-0">
+        <div className="truncate text-[14px] font-semibold">{adminUser?.name || "Student office"}</div>
+        <div className="text-[12px] opacity-60">Approves room bookings</div>
+      </div>
+    </div>
+  )
+
   return (
     <NotificationsProvider userId={adminId} userType="admin">
-      <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
-        <header className="bg-white dark:bg-gray-950 border-b sticky top-0 z-30">
-          <div className="flex h-14 sm:h-16 items-center justify-between px-3 sm:px-6">
-            <div className="flex items-center gap-1 sm:gap-2">
-              {isMobile && (
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9">
-                      <Filter className="h-4 w-4" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="left" className="w-[240px] sm:w-[280px]">
-                    <div className="py-4 space-y-4">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        <h2 className="text-lg font-semibold">Admin Portal</h2>
-                      </div>
-                      <AdminSidebar onLogout={handleLogout} isLoggingOut={isLoggingOut} />
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              )}
-              <Link href="/admin/dashboard" className="flex items-center gap-2 sm:gap-4">
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <div className="relative h-6 sm:h-8 w-auto">
-                    <img src="/images/polaris-logo.png" alt="ADE ENSA Tetouan" className="h-full w-auto object-contain" />
-                  </div>
-                  <div className="flex flex-col">
-                    <h1 className="text-sm sm:text-lg font-bold text-[#1B1464] dark:text-white">
-                      ADE <span className="text-[#FF6B00]">ENSA Tetouan</span>
-                    </h1>
-                    <span className="text-[10px] sm:text-xs text-gray-600 dark:text-gray-400">Admin Portal</span>
-                  </div>
-                </div>
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-1 sm:gap-2">
-              <NotificationBell userType="admin" />
-              <ThemeToggle />
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full">
-                    <Avatar className="h-7 w-7 sm:h-8 sm:w-8">
-                      <AvatarImage src={adminUser?.avatar_url || "/placeholder.svg"} alt={adminUser?.name || 'Admin'} />
-                      <AvatarFallback>{adminUser?.name?.charAt(0) || 'A'}</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/settings">Settings</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    className="text-red-600 dark:text-red-500 font-medium"
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-                  >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    {isLoggingOut ? "Signing out..." : "Sign out"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        </header>
-
-        <div className="flex flex-1">
-          {/* Sidebar - hidden on mobile */}
-          <aside className="w-56 sm:w-64 border-r bg-white dark:bg-gray-950 hidden md:block p-4 fixed h-screen overflow-hidden">
-            <div className="flex-1 h-full overflow-y-auto pr-2">
-              <AdminSidebar onLogout={handleLogout} isLoggingOut={isLoggingOut} />
-            </div>
-          </aside>
-
-          <main className="flex-1 p-3 sm:p-4 md:p-6 overflow-x-hidden md:ml-56 lg:ml-64">{children}</main>
-        </div>
-      </div>
+      <AppShell
+        tone="office"
+        items={items}
+        identity={identity}
+        topRight={<><NotificationBell userType="admin" /><ThemeToggle /></>}
+        onLogout={handleLogout}
+      >
+        <div className="px-4 py-6 sm:px-8 lg:px-10 lg:py-9">{children}</div>
+      </AppShell>
     </NotificationsProvider>
   )
 }
-

@@ -1,956 +1,273 @@
 "use client"
 
-import { Label } from "@/components/ui/label"
-
-import { useState, useEffect } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Calendar as CalendarComponent } from "@/components/ui/calendar"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import {
-  CalendarIcon,
-  CheckCircle2,
-  Clock,
-  Filter,
-  Home,
-  MapPin,
-  PieChart,
-  Search,
-  Settings,
-  ShieldCheck,
-  Users,
-  XCircle,
-  Calendar,
-} from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
-import { ReservationDetails } from "@/components/reservation-details"
-import { Progress } from "@/components/ui/progress"
-import { cn } from "@/lib/utils"
-import { AdminSidebar } from "@/components/admin-sidebar"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { successNotification, errorNotification } from "@/lib/notifications"
+import { format, isSameDay, addDays, differenceInMinutes, startOfDay } from "date-fns"
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Clock, MapPin, X } from "lucide-react"
 import { AdminLayout } from "@/components/admin-layout"
 import { useAdminUser } from "@/hooks/useAdminUser"
+import { successNotification, errorNotification } from "@/lib/notifications"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getCurrentPeriod, getPreviousPeriod, type TimePeriod } from "@/lib/time-periods-client"
+import { ClubPatch, StatusPill, clubColor } from "@/components/ade/brand"
+import { RoomsBoard } from "@/components/ade/rooms-board"
+import { cn } from "@/lib/utils"
 
-// Define the Reservation type
-interface Reservation {
-  id: string;
-  space_id: string;
-  club_id: string;
-  title: string;
-  description: string;
-  start_time: string;
-  end_time: string;
-  status: string;
-  created_at: string;
-  is_full_day?: boolean;
+type Reservation = {
+  id: string; title: string; description?: string; start_time: string; end_time: string
+  status: "pending" | "approved" | "rejected"; space_id: string; space_name?: string
+  club_id: string; club_name?: string; admin_message?: string; created_at?: string
 }
+type Space = { id: string; name: string; capacity: number }
+type Club = { id: string; name: string; status?: string; members?: number }
 
-// Define the Space type
-interface Space {
-  id: string;
-  name: string;
-  capacity: number;
-  features: string[];
-  image: string;
-}
-
-// Define the Club type
-interface Club {
-  id: string;
-  name: string;
-  description: string;
-  email: string;
-  logo: string;
-  members: number;
-}
-
-// Mock data - replace with actual data from your backend
-const mockReservations = [
-  {
-    id: 1,
-    clubName: "Basketball Club",
-    clubLogo: "/placeholder.svg?height=40&width=40",
-    date: new Date(2025, 2, 15),
-    title: "Basketball Practice",
-    status: "approved",
-    venue: "Main Hall",
-    time: "14:00-16:00",
-    color: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  },
-  {
-    id: 2,
-    clubName: "Chess Club",
-    clubLogo: "/placeholder.svg?height=40&width=40",
-    date: new Date(2025, 2, 20),
-    title: "Chess Tournament",
-    status: "pending",
-    venue: "Conference Room",
-    time: "10:00-13:00",
-    color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  },
-  {
-    id: 3,
-    clubName: "Debate Club",
-    clubLogo: "/placeholder.svg?height=40&width=40",
-    date: new Date(2025, 3, 5),
-    title: "Debate Club Meeting",
-    status: "rejected",
-    venue: "Classroom A",
-    time: "15:00-17:00",
-    color: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  },
-  {
-    id: 4,
-    clubName: "Photography Club",
-    clubLogo: "/placeholder.svg?height=40&width=40",
-    date: new Date(2025, 3, 10),
-    title: "Photo Exhibition",
-    status: "pending",
-    venue: "Exhibition Hall",
-    time: "12:00-18:00",
-    color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  },
-  {
-    id: 5,
-    clubName: "Science Club",
-    clubLogo: "/placeholder.svg?height=40&width=40",
-    date: new Date(2025, 3, 15),
-    title: "Science Experiment",
-    status: "pending",
-    venue: "Laboratory",
-    time: "13:00-15:00",
-    color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  },
-  {
-    id: 6,
-    clubName: "Music Club",
-    clubLogo: "/placeholder.svg?height=40&width=40",
-    date: new Date(2025, 3, 18),
-    title: "Concert Rehearsal",
-    status: "approved",
-    venue: "Auditorium",
-    time: "16:00-19:00",
-    color: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  },
-]
-
-// Mock venues
-const venues = [
-  "All Venues",
-  "Main Hall",
-  "Conference Room",
-  "Classroom A",
-  "Classroom B",
-  "Exhibition Hall",
-  "Laboratory",
-  "Auditorium",
-  "Outdoor Field",
-]
-
-// Mock clubs
-const clubs = [
-  "All Clubs",
-  "Basketball Club",
-  "Chess Club",
-  "Debate Club",
-  "Photography Club",
-  "Science Club",
-  "Music Club",
-]
+const t = (iso: string) => format(new Date(iso), "HH:mm")
 
 export default function AdminDashboard() {
-  const [date, setDate] = useState<Date | undefined>(new Date())
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedVenue, setSelectedVenue] = useState("All Venues")
-  const [selectedClub, setSelectedClub] = useState("All Clubs")
-  const [selectedStatus, setSelectedStatus] = useState("all")
-  const [periodScope, setPeriodScope] = useState<"all" | "mandate" | "academicYear">("mandate")
-  const [periodMode, setPeriodMode] = useState<"current" | "previous" | "specific">("current")
-  const [specificPeriodId, setSpecificPeriodId] = useState<string>("")
-  const [mandates, setMandates] = useState<TimePeriod[]>([])
-  const [academicYears, setAcademicYears] = useState<TimePeriod[]>([])
-  const [selectedReservation, setSelectedReservation] = useState<any | null>(null)
-  const [isMobile, setIsMobile] = useState(false)
+  const { adminUser } = useAdminUser()
   const [reservations, setReservations] = useState<Reservation[]>([])
   const [spaces, setSpaces] = useState<Space[]>([])
   const [clubs, setClubs] = useState<Club[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showFilters, setShowFilters] = useState(false)
-  const [showDeleteRejectedConfirm, setShowDeleteRejectedConfirm] = useState(false)
-  const [isDeletingRejected, setIsDeletingRejected] = useState(false)
-  const { adminUser } = useAdminUser()
+  const [now, setNow] = useState(() => new Date())
+  const [day, setDay] = useState(() => startOfDay(new Date()))
+  const [mandates, setMandates] = useState<TimePeriod[]>([])
+  const [scope, setScope] = useState<"current" | "previous" | "all">("current")
+  const [decline, setDecline] = useState<Reservation | null>(null)
+  const [note, setNote] = useState("")
+  const [acting, setActing] = useState<string | null>(null)
+  const [peek, setPeek] = useState<Reservation | null>(null)
 
-  const activePeriods = periodScope === "mandate" ? mandates : academicYears
-  const currentPeriod = periodScope === "all" ? null : getCurrentPeriod(activePeriods)
-  const previousPeriod = periodScope === "all" ? null : getPreviousPeriod(activePeriods, currentPeriod)
-  const activePeriodId =
-    periodScope === "all"
-      ? null
-      : periodMode === "current"
-        ? currentPeriod?.id || null
-        : periodMode === "previous"
-          ? previousPeriod?.id || null
-          : specificPeriodId || null
-
-  // Fetch time periods on mount (used for mandate/year filtering)
+  useEffect(() => { const i = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(i) }, [])
   useEffect(() => {
-    const fetchPeriods = async () => {
-      try {
-        const [mandatesRes, yearsRes] = await Promise.all([
-          fetch("/api/time-periods?type=mandate"),
-          fetch("/api/time-periods?type=academicYear"),
-        ])
-
-        const mandatesData = mandatesRes.ok ? await mandatesRes.json() : []
-        const yearsData = yearsRes.ok ? await yearsRes.json() : []
-
-        setMandates(mandatesData || [])
-        setAcademicYears(yearsData || [])
-
-        // Default: current mandate
-        const currentMandate = getCurrentPeriod(mandatesData || [])
-        setPeriodScope("mandate")
-        setPeriodMode("current")
-        setSpecificPeriodId(currentMandate?.id || "")
-      } catch (e) {
-        console.error("Error fetching time periods:", e)
-      }
-    }
-    fetchPeriods()
+    fetch("/api/time-periods?type=mandate").then((r) => (r.ok ? r.json() : [])).then((d) => setMandates(d || [])).catch(() => {})
+    Promise.all([fetch("/api/spaces"), fetch("/api/clubs")]).then(async ([a, b]) => {
+      if (a.ok) setSpaces(await a.json())
+      if (b.ok) setClubs(await b.json())
+    }).catch(() => {})
   }, [])
 
-  // Fetch spaces and clubs on mount
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Parallelize API calls for better performance
-        const [spacesResponse, clubsResponse] = await Promise.all([
-          fetch('/api/spaces'),
-          fetch('/api/clubs')
-        ])
-        
-        if (!spacesResponse.ok) {
-          throw new Error('Failed to fetch spaces')
-        }
-        if (!clubsResponse.ok) {
-          throw new Error('Failed to fetch clubs')
-        }
-        
-        const [spacesData, clubsData] = await Promise.all([
-          spacesResponse.json(),
-          clubsResponse.json()
-        ])
-        
-        setSpaces(spacesData)
-        setClubs(clubsData)
-      } catch (err) {
-        console.error('Error fetching data:', err)
-        setError(err instanceof Error ? err.message : 'Failed to load data')
-      }
-    }
-    
-    fetchData()
-  }, [])
-
-  // Fetch reservations whenever the active time filter changes
-  useEffect(() => {
-    const fetchReservations = async () => {
-      setIsLoading(true)
-      try {
-        const params = new URLSearchParams()
-        if (periodScope !== "all" && activePeriodId) {
-          params.set("periodType", periodScope)
-          params.set("periodId", activePeriodId)
-        }
-
-        const url = params.toString() ? `/api/reservations?${params.toString()}` : "/api/reservations"
-        const reservationsResponse = await fetch(url)
-        if (!reservationsResponse.ok) throw new Error("Failed to fetch reservations")
-        const reservationsData = await reservationsResponse.json()
-        setReservations(reservationsData)
-        setError(null)
-      } catch (err) {
-        console.error("Error fetching reservations:", err)
-        setError(err instanceof Error ? err.message : "Failed to load reservations")
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    // If mandate/year scope is selected but there is no active period yet, avoid fetching a 404 and wait.
-    if (periodScope !== "all" && !activePeriodId) {
-      setReservations([])
-      return
-    }
-
-    fetchReservations()
-  }, [periodScope, periodMode, specificPeriodId, mandates, academicYears])
-
-  // Check if mobile on mount
-  useEffect(() => {
-    const checkIfMobile = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-
-    checkIfMobile()
-    window.addEventListener("resize", checkIfMobile)
-
-    return () => {
-      window.removeEventListener("resize", checkIfMobile)
-    }
-  }, [])
-
-  // Helper function to format reservation data for display
-  const formatReservations = (reservations: Reservation[]) => {
-    return reservations.map(reservation => {
-      const startTime = new Date(reservation.start_time)
-      const endTime = new Date(reservation.end_time)
-      const space = spaces.find(s => s.id === reservation.space_id)
-      const club = clubs.find(c => c.id === reservation.club_id)
-      
-      // Check if it's a full day reservation (either from the property or by checking times)
-      const isFullDay = reservation.is_full_day || 
-                        (startTime.getHours() === 0 && 
-                         startTime.getMinutes() === 0 && 
-                         endTime.getHours() === 23 && 
-                         endTime.getMinutes() === 59);
-      
-      return {
-        id: reservation.id,
-        clubName: club?.name || 'Unknown Club',
-        clubLogo: club?.logo || '/placeholder.svg?height=40&width=40',
-        date: startTime,
-        title: reservation.title,
-        status: reservation.status,
-        venue: space?.name || 'Unknown Venue',
-        time: isFullDay ? "Full Day" : `${startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}-${endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
-        color: getStatusColor(reservation.status),
-        isFullDay
-      }
-    })
-  }
-
-  // Helper function to get dates with reservations
-  const getDatesWithReservations = (date: Date) => {
-    return reservations.some(reservation => {
-      const resDate = new Date(reservation.start_time)
-      return (
-        resDate.getDate() === date.getDate() &&
-        resDate.getMonth() === date.getMonth() &&
-        resDate.getFullYear() === date.getFullYear()
-      )
-    })
-  }
-
-  // Helper function to get status color
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "approved":
-        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-      case "pending":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-      case "rejected":
-        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-    }
-  }
-
-  // Filter reservations based on search, venue, and status
-  const filteredReservations = isLoading ? [] : formatReservations(reservations).filter((reservation) => {
-    const matchesSearch =
-      reservation.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      reservation.venue.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      reservation.clubName.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesVenue = selectedVenue === "All Venues" || reservation.venue === selectedVenue
-    const matchesClub = selectedClub === "All Clubs" || reservation.clubName === selectedClub
-    const matchesStatus = selectedStatus === "all" || reservation.status === selectedStatus
-
-    return matchesSearch && matchesVenue && matchesClub && matchesStatus
-  })
-
-  const pendingReservations = filteredReservations.filter((r) => r.status === "pending")
-  const approvedReservations = filteredReservations.filter((r) => r.status === "approved")
-  const rejectedReservations = filteredReservations.filter((r) => r.status === "rejected")
-
-  // Get reservations for the selected date
-  const reservationsForSelectedDate = date
-    ? filteredReservations.filter(
-        (r) =>
-          r.date.getDate() === date.getDate() &&
-          r.date.getMonth() === date.getMonth() &&
-          r.date.getFullYear() === date.getFullYear(),
-      )
-    : []
-
-  // Get today's reservations
-  const todaysReservations = filteredReservations.filter((r) => {
-    const today = new Date()
-    return (
-      r.date.getDate() === today.getDate() &&
-      r.date.getMonth() === today.getMonth() &&
-      r.date.getFullYear() === today.getFullYear()
-    )
-  })
-
-  // Function to get status badge variant
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "approved":
-        return <Badge variant="outline" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Approved</Badge>
-      case "pending":
-        return <Badge variant="outline" className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">Pending</Badge>
-      case "rejected":
-        return <Badge variant="destructive">Rejected</Badge>
-      default:
-        return <Badge variant="outline">{status}</Badge>
-    }
-  }
-
-  // Calculate venue usage statistics
-  const venueUsageStats = venues
-    .slice(1)
-    .map((venue) => {
-      const totalReservations = filteredReservations.filter((r) => r.venue === venue).length
-      const percentage = (totalReservations / filteredReservations.length) * 100
-
-      return {
-        venue,
-        count: totalReservations,
-        percentage: Math.round(percentage),
-      }
-    })
-    .sort((a, b) => b.count - a.count)
-
-  // Handle reservation status change
-  const handleReservationStatusChange = async () => {
-    // Refresh the reservations data
+  const periodId = scope === "all" ? null : scope === "current" ? getCurrentPeriod(mandates)?.id : getPreviousPeriod(mandates, getCurrentPeriod(mandates))?.id
+  const load = async () => {
+    setLoading(true)
     try {
-      const params = new URLSearchParams()
-      if (periodScope !== "all" && activePeriodId) {
-        params.set("periodType", periodScope)
-        params.set("periodId", activePeriodId)
-      }
-      const url = params.toString() ? `/api/reservations?${params.toString()}` : "/api/reservations"
-      const response = await fetch(url)
-      if (!response.ok) {
-        throw new Error('Failed to fetch reservations')
-      }
-      const data = await response.json()
-      setReservations(data)
-    } catch (err) {
-      console.error('Error refreshing reservations:', err)
-    }
+      const q = new URLSearchParams()
+      if (periodId) { q.set("periodType", "mandate"); q.set("periodId", periodId) }
+      const r = await fetch(q.toString() ? `/api/reservations?${q}` : "/api/reservations")
+      if (!r.ok) throw new Error()
+      setReservations(await r.json())
+      setError(null)
+    } catch { setError("The requests didn't load. Check your connection and try again.") } finally { setLoading(false) }
+  }
+  useEffect(() => { load() }, [periodId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const queue = useMemo(() => reservations.filter((r) => r.status === "pending" && new Date(r.end_time) > now).sort((a, b) => +new Date(a.start_time) - +new Date(b.start_time)), [reservations, now])
+  const todays = reservations.filter((r) => r.status === "approved" && isSameDay(new Date(r.start_time), now))
+  const liveNow = todays.filter((r) => new Date(r.start_time) <= now && new Date(r.end_time) > now)
+  const approved = reservations.filter((r) => r.status === "approved")
+  const decided = reservations.filter((r) => r.status !== "pending").length
+  const approvalRate = decided ? Math.round((approved.length / decided) * 100) : 0
+  const activeClubs = clubs.filter((c) => c.status !== "inactive").length
+  const spaceName = (id: string) => spaces.find((s) => s.id === id)?.name || "Room"
+  const clash = (r: Reservation) => reservations.find((o) => o.id !== r.id && o.status === "approved" && o.space_id === r.space_id && new Date(o.start_time) < new Date(r.end_time) && new Date(o.end_time) > new Date(r.start_time))
+
+  const ranking = useMemo(() => {
+    const m = new Map<string, { id: string; name: string; n: number; h: number }>()
+    approved.forEach((r) => {
+      const e = m.get(r.club_id) || { id: r.club_id, name: r.club_name || "Club", n: 0, h: 0 }
+      e.n += 1; e.h += differenceInMinutes(new Date(r.end_time), new Date(r.start_time)) / 60
+      m.set(r.club_id, e)
+    })
+    return [...m.values()].sort((a, b) => b.h - a.h).slice(0, 5)
+  }, [approved])
+  const maxH = Math.max(1, ...ranking.map((r) => r.h))
+
+  const setStatus = async (r: Reservation, status: "approved" | "rejected", message = "") => {
+    setActing(r.id)
+    try {
+      const res = await fetch(`/api/reservations/${r.id}/status`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status, message }) })
+      if (!res.ok) throw new Error()
+      setReservations((p) => p.map((x) => (x.id === r.id ? { ...x, status, admin_message: message } : x)))
+      successNotification({ description: status === "approved" ? `Approved for ${r.club_name}` : `Declined, ${r.club_name} has your note` })
+      setDecline(null); setNote("")
+    } catch { errorNotification({ description: "That didn't save. Try again." }) } finally { setActing(null) }
   }
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pb-8 sm:pb-12 overflow-x-hidden">
-        <div className="flex flex-col gap-4 sm:gap-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        
-        {/* Mobile search - visible only on mobile */}
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="md:hidden mb-2"
-        >
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
-            <Input
-              placeholder="Search reservations..."
-              className="pl-10 h-11 rounded-2xl border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-apple transition-apple focus:bg-white dark:focus:bg-gray-900/90"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </motion.div>
-
-        {/* Time period filter - Collapsible */}
-        <AnimatePresence>
-          {showFilters && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-              className="mb-4 sm:mb-6 overflow-hidden"
-            >
-              <Card className="glass shadow-apple border-0 rounded-3xl">
-                <CardContent className="p-4 sm:p-6">
-              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-end">
-                <div className="flex-1">
-                  <Label className="text-xs">Scope</Label>
-                  <Select
-                    value={periodScope}
-                    onValueChange={(value) => {
-                      const nextScope = value as "all" | "mandate" | "academicYear"
-                      setPeriodScope(nextScope)
-                      setPeriodMode(nextScope === "all" ? "current" : "current")
-                      if (nextScope === "mandate") {
-                        setSpecificPeriodId(getCurrentPeriod(mandates)?.id || mandates?.[0]?.id || "")
-                      } else if (nextScope === "academicYear") {
-                        setSpecificPeriodId(getCurrentPeriod(academicYears)?.id || academicYears?.[0]?.id || "")
-                      } else {
-                        setSpecificPeriodId("")
-                      }
-                    }}
-                  >
-                    <SelectTrigger className="mt-1 h-10 text-xs rounded-2xl glass border-0 shadow-apple">
-                      <SelectValue placeholder="Select scope" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="mandate">Mandat ADE</SelectItem>
-                      <SelectItem value="academicYear">Année scolaire</SelectItem>
-                      <SelectItem value="all">All</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {periodScope !== "all" && (
-                  <>
-                    <div className="flex-1">
-                      <Label className="text-xs">Period</Label>
-                      <Select
-                        value={periodMode}
-                        onValueChange={(value) => {
-                          const nextMode = value as "current" | "previous" | "specific"
-                          setPeriodMode(nextMode)
-                          if (nextMode === "specific" && !specificPeriodId) {
-                            setSpecificPeriodId(activePeriods?.[0]?.id || "")
-                          }
-                        }}
-                      >
-                        <SelectTrigger className="mt-1 h-10 text-xs rounded-2xl glass border-0 shadow-apple">
-                          <SelectValue placeholder="Select period" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="current">Current</SelectItem>
-                          <SelectItem value="previous">Previous</SelectItem>
-                          <SelectItem value="specific">Specific</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {periodMode === "specific" && (
-                      <div className="flex-1">
-                        <Label className="text-xs">{periodScope === "mandate" ? "Mandat" : "Année scolaire"}</Label>
-                        <Select
-                          value={specificPeriodId}
-                          onValueChange={(value) => setSpecificPeriodId(value)}
-                        >
-                          <SelectTrigger className="mt-1 h-10 text-xs rounded-2xl glass border-0 shadow-apple">
-                            <SelectValue placeholder="Select..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {activePeriods.map((p) => {
-                              const start = new Date(p.start_date)
-                              const end = new Date(p.end_date)
-                              const label = `${p.name} (${start.toLocaleDateString()} → ${end.toLocaleDateString()})`
-                              return (
-                                <SelectItem key={p.id} value={p.id}>
-                                  {label}
-                                </SelectItem>
-                              )
-                            })}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-
-              {periodScope !== "all" && !activePeriodId && (
-                <p className="text-xs text-muted-foreground mt-3">
-                  No matching period found for "{periodMode}". Create periods in Admin Settings.
-                </p>
-              )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8"
-        >
-          <div className="flex flex-col gap-2">
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
-              Admin Dashboard
+      <div className="mx-auto max-w-[1220px]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[13px] font-semibold text-muted-foreground">{format(now, "EEEE d MMMM")}</p>
+            <h1 className="mt-1 font-display text-[30px] leading-[1.02] sm:text-[42px]">
+              {queue.length ? `${queue.length} request${queue.length > 1 ? "s" : ""} to review` : "All caught up"}
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground font-light">
-              Welcome back, <span className="font-medium text-foreground">{adminUser?.name || 'Admin'}</span>
+            <p className="mt-2 text-[14.5px] text-muted-foreground">
+              {liveNow.length ? `${liveNow.length} room${liveNow.length > 1 ? "s" : ""} in use right now, ${todays.length} bookings today.` : `${todays.length} approved bookings today.`}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 sm:gap-3">
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button 
-                variant="outline" 
-                onClick={handleReservationStatusChange}
-                className="flex items-center gap-2 text-xs sm:text-sm flex-1 sm:flex-auto justify-center h-10 sm:h-11 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
-                size="sm"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-3 w-3 sm:h-4 sm:w-4"
-                >
-                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                  <path d="M21 3v5h-5" />
-                </svg>
-                Refresh
-              </Button>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button
-                variant={showFilters ? "default" : "outline"}
-                size="sm"
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center gap-1 sm:gap-2 text-xs h-10 sm:h-11 rounded-2xl border-0 shadow-apple hover:shadow-apple-lg transition-apple bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400"
-                title="Time Period Filters"
-              >
-                <CalendarIcon className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Period</span>
-              </Button>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button 
-                variant="destructive" 
-                onClick={() => setShowDeleteRejectedConfirm(true)}
-                disabled={isDeletingRejected}
-                className="flex items-center gap-2 text-xs sm:text-sm flex-1 sm:flex-auto justify-center h-10 sm:h-11 rounded-2xl border-0 shadow-apple hover:shadow-apple-lg transition-apple"
-                size="sm"
-              >
-                <XCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-                Delete Rejected
-              </Button>
-            </motion.div>
-          </div>
-        </motion.div>
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6 sm:mb-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            whileHover={{ y: -4 }}
-          >
-            <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-              <CardContent className="p-4 sm:p-6 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">Total</p>
-                    <p className="text-2xl sm:text-3xl md:text-4xl font-semibold">{filteredReservations.length}</p>
-                  </div>
-                  <div className="p-3 bg-gradient-to-br from-blue-500/20 to-blue-600/20 rounded-2xl backdrop-blur-sm">
-                    <CalendarIcon className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600 dark:text-blue-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.3 }}
-            whileHover={{ y: -4 }}
-          >
-            <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-              <CardContent className="p-4 sm:p-6 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">Pending</p>
-                    <p className="text-2xl sm:text-3xl md:text-4xl font-semibold">
-                      {filteredReservations.filter((r) => r.status === "pending").length}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-gradient-to-br from-yellow-500/20 to-yellow-600/20 rounded-2xl backdrop-blur-sm">
-                    <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-600 dark:text-yellow-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.4 }}
-            whileHover={{ y: -4 }}
-          >
-            <Card className="glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">Approved</p>
-                    <p className="text-2xl sm:text-3xl md:text-4xl font-semibold">
-                      {filteredReservations.filter((r) => r.status === "approved").length}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-2xl backdrop-blur-sm">
-                    <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-green-600 dark:text-green-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.5 }}
-            whileHover={{ y: -4 }}
-          >
-            <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-              <CardContent className="p-4 sm:p-6 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">Rejected</p>
-                    <p className="text-2xl sm:text-3xl md:text-4xl font-semibold">
-                      {filteredReservations.filter((r) => r.status === "rejected").length}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-gradient-to-br from-red-500/20 to-red-600/20 rounded-2xl backdrop-blur-sm">
-                    <XCircle className="h-5 w-5 sm:h-6 sm:w-6 text-red-600 dark:text-red-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+          <Select value={scope} onValueChange={(v) => setScope(v as any)}>
+            <SelectTrigger className="h-10 w-full rounded-xl border-border bg-white sm:w-[220px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="current">This mandate</SelectItem>
+              <SelectItem value="previous">Last mandate</SelectItem>
+              <SelectItem value="all">All time</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.6 }}
-            className="col-span-1 md:col-span-2"
-          >
-            <Card className="glass shadow-apple-lg border-0 rounded-3xl overflow-hidden">
-              <CardHeader className="p-5 sm:p-6 bg-gradient-to-r from-white/50 to-transparent dark:from-gray-900/50">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div>
-                    <CardTitle className="text-lg sm:text-xl font-semibold mb-1">Reservation Calendar</CardTitle>
-                    <CardDescription className="text-xs sm:text-sm">Overview of all club reservations</CardDescription>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                      <Button 
-                        variant="outline" 
-                        onClick={handleReservationStatusChange}
-                        className="flex items-center gap-1 sm:gap-2 text-xs h-9 rounded-2xl glass border-0 shadow-apple"
-                        size="sm"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="h-3 w-3 sm:h-4 sm:w-4"
-                        >
-                          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                          <path d="M21 3v5h-5" />
-                        </svg>
-                        Refresh
-                      </Button>
-                    </motion.div>
-                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                      <Button asChild size="sm" className="text-xs h-9 rounded-2xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-200 border-0 shadow-apple transition-apple">
-                        <Link href="/admin/all-reservations" className="flex items-center gap-1 sm:gap-2">
-                          <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
-                          View All
-                        </Link>
-                      </Button>
-                    </motion.div>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 sm:px-6 pb-6 sm:pb-8 overflow-x-auto">
-                <div className="min-w-[280px]">
-                  <div className="glass-strong rounded-3xl p-4 shadow-apple">
-                    <CalendarComponent
-                      mode="single"
-                      selected={date}
-                      onSelect={setDate}
-                      className="rounded-2xl border-0"
-                      showOutsideDays={true}
-                      modifiers={{
-                        booked: (date) => getDatesWithReservations(date),
-                      }}
-                      modifiersClassNames={{
-                        booked: "relative after:absolute after:top-1 after:right-1 after:h-1.5 after:w-1.5 after:rounded-full after:bg-red-500"
-                      }}
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+        {error && (
+          <div className="mt-6 flex items-center justify-between rounded-2xl bg-no-soft px-4 py-3 text-[14px] text-[#B4282D]">{error}<Button size="sm" variant="outline" onClick={load}>Try again</Button></div>
+        )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.7 }}
-          >
-            <Card className="glass shadow-apple-lg border-0 rounded-3xl overflow-hidden h-full">
-              <CardHeader className="p-5 sm:p-6 bg-gradient-to-r from-white/50 to-transparent dark:from-gray-900/50">
-                <CardTitle className="text-lg sm:text-xl font-semibold mb-1">Selected Date Schedule</CardTitle>
-                <CardDescription className="text-xs sm:text-sm">
-                  {date
-                    ? date.toLocaleDateString("en-US", {
-                        weekday: "long",
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })
-                    : "Select a date"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
-                <div className="space-y-3 sm:space-y-4 max-h-[500px] overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent" style={{ WebkitOverflowScrolling: 'touch' }}>
-                  {reservationsForSelectedDate.length === 0 ? (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-center py-8 sm:py-12"
-                    >
-                      <Clock className="h-8 w-8 sm:h-10 sm:w-10 mx-auto text-muted-foreground opacity-50 mb-3" />
-                      <p className="text-sm text-muted-foreground">No reservations for this date</p>
-                    </motion.div>
-                  ) : (
-                    <AnimatePresence>
-                      {reservationsForSelectedDate.map((reservation, index) => (
-                        <motion.div
-                          key={reservation.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.3, delay: index * 0.1 }}
-                          className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg cursor-pointer transition-apple"
-                          onClick={() => setSelectedReservation({
-                            ...reservation,
-                            isFullDay: reservation.isFullDay
-                          })}
-                        >
-                          <Avatar className="h-10 w-10 sm:h-12 sm:w-12 ring-2 ring-white/50 dark:ring-gray-800/50">
-                            <AvatarImage src={reservation.clubLogo} alt={reservation.clubName} />
-                            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-500 text-white">
-                              {reservation.clubName
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm sm:text-base font-medium truncate mb-1">{reservation.title}</p>
-                            <p className="text-xs sm:text-sm text-muted-foreground truncate">
-                              {reservation.clubName} • {reservation.venue} • {reservation.time}
-                            </p>
+        <div className="mt-7 grid items-start gap-5 xl:grid-cols-[1.25fr_1fr]">
+          {/* Queue */}
+          <section className="rounded-[22px] border border-border bg-white p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-[15px] font-bold">Waiting for you</h3>
+              <Link href="/admin/all-reservations" className="flex items-center gap-1 text-[13px] font-semibold text-ink/70 hover:text-ink">All requests <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+            </div>
+            {loading ? (
+              <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-paper" />)}</div>
+            ) : queue.length === 0 ? (
+              <div className="rounded-2xl bg-paper px-5 py-10 text-center">
+                <p className="font-display text-[20px]">Nothing to review</p>
+                <p className="mt-1 text-[13.5px] text-muted-foreground">New requests from clubs land here first.</p>
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {queue.slice(0, 5).map((r) => {
+                  const c = clubColor(r.club_id)
+                  const hit = clash(r)
+                  return (
+                    <li key={r.id} className="relative overflow-hidden rounded-2xl border border-border bg-paper/60">
+                      <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: c.bg }} />
+                      <div className="flex flex-col gap-3 py-3.5 pl-5 pr-3.5 sm:flex-row sm:items-center">
+                        <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setPeek(r)}>
+                          <ClubPatch id={r.club_id} name={r.club_name} size={30} />
+                          <div className="min-w-0">
+                            <div className="truncate text-[14.5px] font-semibold">{r.title}</div>
+                            <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-muted-foreground">
+                              <span>{r.club_name}</span>
+                              <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{format(new Date(r.start_time), "EEE d")} · {t(r.start_time)}–{t(r.end_time)}</span>
+                              <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{r.space_name || spaceName(r.space_id)}</span>
+                            </div>
+                            {hit && <div className="mt-1 text-[12px] font-semibold text-[#B4282D]">Overlaps {hit.club_name}, {t(hit.start_time)} to {t(hit.end_time)}</div>}
                           </div>
-                          {getStatusBadge(reservation.status)}
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
-                  )}
+                        </button>
+                        <div className="flex gap-2 sm:shrink-0">
+                          <button disabled={acting === r.id} onClick={() => { setDecline(r); setNote("") }} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-3 text-[13px] font-semibold text-ink hover:border-no hover:text-[#B4282D] sm:flex-none">
+                            <X className="h-4 w-4" />Decline
+                          </button>
+                          <button disabled={acting === r.id || !!hit} onClick={() => setStatus(r, "approved")} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13px] font-semibold text-white hover:bg-ink-2 disabled:opacity-40 sm:flex-none">
+                            <Check className="h-4 w-4" />Approve
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  )
+                })}
+                {queue.length > 5 && <li className="pt-1 text-center text-[13px] font-semibold text-muted-foreground">{queue.length - 5} more in All requests</li>}
+              </ul>
+            )}
+          </section>
+
+          {/* Numbers + most active */}
+          <div className="grid content-start gap-5">
+            <section className="grid grid-cols-3 overflow-hidden rounded-[22px] bg-ink text-white">
+              {[
+                { n: approved.length, l: "Approved" },
+                { n: `${approvalRate}%`, l: "Approval rate" },
+                { n: activeClubs, l: "Active clubs" },
+              ].map((x, i) => (
+                <div key={x.l} className={cn("p-5", i && "border-l border-white/10")}>
+                  <div className="font-display text-[28px] leading-none tabular sm:text-[34px]">{loading ? "–" : x.n}</div>
+                  <div className="mt-2 text-[12.5px] font-semibold text-white/60">{x.l}</div>
                 </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+              ))}
+            </section>
+            <section className="rounded-[22px] border border-border bg-white p-4 sm:p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-[15px] font-bold">Most room time</h3>
+                <span className="text-[12px] font-semibold text-muted-foreground">approved hours</span>
+              </div>
+              <ul className="space-y-3">
+                {ranking.map((r) => {
+                  const c = clubColor(r.id)
+                  return (
+                    <li key={r.id} className="flex items-center gap-3">
+                      <ClubPatch id={r.id} name={r.name} size={24} />
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1 flex justify-between text-[13px] font-semibold"><span className="truncate">{r.name}</span><span className="tabular text-muted-foreground">{Math.round(r.h)} h</span></div>
+                        <div className="h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full" style={{ width: `${(r.h / maxH) * 100}%`, background: c.bg }} /></div>
+                      </div>
+                    </li>
+                  )
+                })}
+                {!ranking.length && !loading && <li className="text-[13px] text-muted-foreground">No approved bookings in this period yet.</li>}
+              </ul>
+            </section>
+          </div>
         </div>
-        </div>
+
+        {/* Board */}
+        <section className="mt-5 rounded-[22px] border border-border bg-white p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 className="text-[15px] font-bold">Rooms on {isSameDay(day, now) ? "today" : format(day, "EEEE d MMM")}</h3>
+              <p className="mt-0.5 text-[12.5px] text-muted-foreground">Striped blocks are waiting for your answer. Tap one to see it.</p>
+            </div>
+            <div className="flex items-center gap-1 rounded-xl bg-paper p-1">
+              <button aria-label="Previous day" onClick={() => setDay((d) => addDays(d, -1))} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white"><ChevronLeft className="h-4 w-4" /></button>
+              <button onClick={() => setDay(startOfDay(now))} className={cn("h-8 rounded-lg px-3 text-[12.5px] font-semibold", isSameDay(day, now) ? "bg-white shadow-sm" : "hover:bg-white")}>Today</button>
+              <button aria-label="Next day" onClick={() => setDay((d) => addDays(d, 1))} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white"><ChevronRight className="h-4 w-4" /></button>
+            </div>
+          </div>
+          <div className="-mx-1 overflow-x-auto px-1">
+            <div className="min-w-[760px]">
+              <RoomsBoard spaces={spaces} bookings={reservations} day={day} now={now} onSelect={(b) => setPeek(b as Reservation)} />
+            </div>
+          </div>
+        </section>
       </div>
 
-      {selectedReservation && (
-        <ReservationDetails
-          reservation={selectedReservation}
-          onClose={() => setSelectedReservation(null)}
-          onStatusChange={handleReservationStatusChange}
-        />
-      )}
-
-      {/* Delete All Rejected Reservations Confirmation Dialog */}
-      <AlertDialog open={showDeleteRejectedConfirm} onOpenChange={setShowDeleteRejectedConfirm}>
-        <AlertDialogContent className="max-w-[90vw] sm:max-w-[425px] glass-strong rounded-3xl border-0 shadow-apple-lg">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete All Rejected Reservations?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete all rejected reservations? This action cannot be undone.
-              All rejected reservations will be permanently removed from the system.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeletingRejected}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={async () => {
-                setIsDeletingRejected(true)
-                try {
-                  const response = await fetch('/api/reservations/delete-rejected', {
-                    method: 'DELETE',
-                  });
-                  if (!response.ok) throw new Error('Failed to delete rejected reservations');
-                  await handleReservationStatusChange();
-                  setShowDeleteRejectedConfirm(false)
-                  successNotification({
-                    title: "Success",
-                    description: "Rejected reservations have been deleted successfully"
-                  })
-                } catch (error) {
-                  console.error('Error deleting rejected reservations:', error);
-                  errorNotification({
-                    title: "Error",
-                    description: "Failed to delete rejected reservations"
-                  })
-                } finally {
-                  setIsDeletingRejected(false)
-                }
-              }}
-              disabled={isDeletingRejected}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              {isDeletingRejected ? (
-                <>
-                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                  Deleting...
-                </>
-              ) : (
-                'Delete All'
+      {/* Peek */}
+      <Dialog open={!!peek} onOpenChange={(o) => !o && setPeek(null)}>
+        <DialogContent className="max-w-md rounded-3xl">
+          {peek && (
+            <>
+              <DialogHeader>
+                <div className="mb-2 flex items-center gap-3"><ClubPatch id={peek.club_id} name={peek.club_name} size={28} /><StatusPill status={peek.status} /></div>
+                <DialogTitle className="font-display text-[22px] leading-tight">{peek.title}</DialogTitle>
+                <DialogDescription>{peek.club_name} · {format(new Date(peek.start_time), "EEEE d MMMM")} · {t(peek.start_time)} to {t(peek.end_time)} · {peek.space_name || spaceName(peek.space_id)}</DialogDescription>
+              </DialogHeader>
+              {peek.description && <p className="text-[14px] text-muted-foreground">{peek.description}</p>}
+              {peek.status === "pending" && (
+                <DialogFooter className="gap-2 sm:gap-2">
+                  <Button variant="outline" className="rounded-xl" onClick={() => { setDecline(peek); setPeek(null) }}>Decline</Button>
+                  <Button className="rounded-xl" disabled={!!clash(peek)} onClick={() => { setStatus(peek, "approved"); setPeek(null) }}>Approve</Button>
+                </DialogFooter>
               )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Decline with a note */}
+      <Dialog open={!!decline} onOpenChange={(o) => !o && setDecline(null)}>
+        <DialogContent className="max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>Decline {decline?.title}?</DialogTitle>
+            <DialogDescription>{decline?.club_name} sees your note with the answer, so say what would work instead.</DialogDescription>
+          </DialogHeader>
+          <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="The hall is taken that evening. Thursday at the same time is free." />
+          <DialogFooter><Button variant="outline" onClick={() => setDecline(null)}>Back</Button><Button variant="destructive" disabled={!note.trim() || acting === decline?.id} onClick={() => decline && setStatus(decline, "rejected", note.trim())}>Decline request</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   )
 }
-

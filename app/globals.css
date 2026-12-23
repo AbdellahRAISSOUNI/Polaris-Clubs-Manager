@@ -4,65 +4,56 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-
+    /* ADE brand: navy ink and signal orange from the logo */
+    --background: 230 33% 97%;
+    --foreground: 243 66% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
+    --card-foreground: 243 66% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-
-    --radius: 0.5rem;
+    --popover-foreground: 243 66% 14%;
+    --primary: 244 67% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 232 40% 94%;
+    --secondary-foreground: 244 67% 24%;
+    --muted: 232 33% 95%;
+    --muted-foreground: 235 14% 44%;
+    --accent: 25 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 358 76% 59%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 232 28% 89%;
+    --input: 232 28% 87%;
+    --ring: 25 100% 50%;
+    --radius: 0.875rem;
+    --ink: #1B1464;
+    --ink-2: #2A2380;
+    --signal: #FF6B00;
+    --paper: #F4F5FB;
+    --ok: #12A16B;
+    --wait: #E8A10E;
+    --no: #E5484D;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 245 45% 7%;
+    --foreground: 232 40% 96%;
+    --card: 245 40% 11%;
+    --card-foreground: 232 40% 96%;
+    --popover: 245 40% 11%;
+    --popover-foreground: 232 40% 96%;
+    --primary: 232 80% 88%;
+    --primary-foreground: 244 67% 16%;
+    --secondary: 245 30% 17%;
+    --secondary-foreground: 232 40% 96%;
+    --muted: 245 30% 15%;
+    --muted-foreground: 235 18% 66%;
+    --accent: 25 100% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 358 70% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 245 28% 20%;
+    --input: 245 28% 22%;
+    --ring: 25 100% 52%;
   }
 }
 
@@ -72,7 +63,8 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "ss01", "tnum" 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -270,4 +262,15 @@
     transform: translate(5%, 5%) scale(1.05) rotate(270deg);
     border-radius: 70% 30% 30% 70% / 30% 70% 70% 30%;
   }
+}
+
+/* ADE display type: Archivo stretched wide, echoing the logo */
+@layer utilities {
+  .font-display { font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; }
+  .font-wide { font-stretch: 112%; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .ade-slash { clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); }
+  .ade-stripes { background-image: repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 9px); }
+  .ade-grid-bg { background-image: linear-gradient(to right, rgba(27,20,100,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(27,20,100,.06) 1px, transparent 1px); background-size: 44px 44px; }
+  .ade-ticket-cut { -webkit-mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
 }
