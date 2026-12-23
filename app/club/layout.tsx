@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Home, Settings, Bell, MessageSquare, Users, Ticket, CalendarRange } from "lucide-react"
 import { AppShell, type ShellItem } from "@/components/ade/app-shell"
-import { ClubPatch } from "@/components/ade/brand"
+import { ClubEmblem } from "@/components/ade/emblem"
 import { ReservationForm } from "@/components/reservation-form"
 import { toast } from "sonner"
 import { clearStorage, getClubId } from "@/lib/storage"
@@ -87,7 +87,7 @@ export default function ClubLayout({
 
   const identity = (
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-paper p-3">
-      <ClubPatch id={clubId} name={club?.name} size={34} />
+      <ClubEmblem id={clubId} name={club?.name} size={34} />
       <div className="min-w-0">
         <div className="truncate text-[14px] font-semibold text-ink">{club?.name || "Your club"}</div>
         <div className="text-[12px] text-muted-foreground">Signed in as the club</div>

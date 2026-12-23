@@ -14,7 +14,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getCurrentPeriod, getPreviousPeriod, type TimePeriod } from "@/lib/time-periods-client"
-import { ClubPatch, StatusPill, clubColor } from "@/components/ade/brand"
+import { StatusPill, clubColor } from "@/components/ade/brand"
+import { ClubEmblem } from "@/components/ade/emblem"
+import { CampusScene, type CampusBooking, type RoomKey } from "@/components/ade/campus"
 import { RoomsBoard } from "@/components/ade/rooms-board"
 import { cn } from "@/lib/utils"
 
@@ -143,85 +145,105 @@ export default function ClubDashboard() {
   }
 
   const c = clubColor(clubId)
+  const roomKey = (name?: string): RoomKey | null => {
+    const n = (name || "").toLowerCase()
+    if (n.includes("amphi")) return "amphi"
+    if (n.includes("hall")) return "hall"
+    if (n.includes("lab")) return "lab"
+    if (n.includes("studio") || n.includes("music")) return "studio"
+    if (n.includes("seminar")) return "seminar"
+    if (n.includes("court") || n.includes("terrain")) return "court"
+    return null
+  }
+  const hourOf = (iso: string) => { const d = new Date(iso); return d.getHours() + d.getMinutes() / 60 }
+  const sceneT = next ? Math.min(21.5, Math.max(8, hourOf(next.start_time) + 0.4)) : 19.5
+  const sceneBookings: CampusBooking[] = next
+    ? all
+        .filter((r) => r.status === "approved" && isSameDay(new Date(r.start_time), new Date(next.start_time)))
+        .concat(next.status === "approved" ? [] : [next])
+        .map((r) => ({ room: roomKey(r.space_name || spaceName(r.space_id)), clubId: r.club_id, club: r.club_name || "", title: r.title, start: hourOf(r.start_time), end: hourOf(r.end_time) }))
+        .filter((b): b is CampusBooking => !!b.room)
+    : []
   const hello = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening"
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-6 sm:px-8 lg:px-10 lg:pt-9">
-      {/* Greeting */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[13px] font-semibold text-muted-foreground">{format(now, "EEEE d MMMM")}</p>
-          <h1 className="mt-1 font-display text-[30px] leading-[1.02] sm:text-[42px]">
-            {hello},<br className="sm:hidden" /> {clubName || "your club"}
-          </h1>
-        </div>
-        <Select value={scope} onValueChange={(v) => setScope(v as any)}>
-          <SelectTrigger className="h-10 w-full rounded-xl border-border bg-white sm:w-[220px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="current">This mandate</SelectItem>
-            <SelectItem value="previous">Last mandate</SelectItem>
-            <SelectItem value="all">All time</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
       {error && (
-        <div className="mt-6 flex items-center justify-between rounded-2xl bg-no-soft px-4 py-3 text-[14px] text-[#B4282D]">
+        <div className="mb-5 flex items-center justify-between rounded-2xl bg-no-soft px-4 py-3 text-[14px] text-[#B4282D]">
           {error}
           <Button size="sm" variant="outline" onClick={load}>Try again</Button>
         </div>
       )}
 
-      <div className="mt-7 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        {/* Next up ticket */}
-        <section className="relative overflow-hidden rounded-[22px] bg-ink p-6 text-white sm:p-7">
-          <span className="ade-stripes pointer-events-none absolute -right-10 -top-10 h-48 w-72 rotate-6 text-white opacity-[0.06]" />
-          {loading ? (
-            <div className="h-[178px] animate-pulse rounded-xl bg-white/5" />
-          ) : next ? (
-            <button className="relative block w-full text-left" onClick={() => setSelected(next)}>
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-white/60">Next up</span>
-                <span className="rounded-full bg-signal px-3 py-1 text-[12px] font-bold">{countdown(next.start_time)}</span>
+      {/* Hero: the club's own corner of campus, with its next room lit */}
+      <section className="relative overflow-hidden rounded-[28px] bg-ink text-white">
+        <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[1180/430]">
+          <CampusScene t={sceneT} bookings={sceneBookings} className="absolute inset-0 h-full w-full" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink/80 to-transparent" />
+          <div className="absolute left-5 right-5 top-5 flex items-start justify-between gap-3 sm:left-7 sm:right-7 sm:top-7">
+            <div className="flex items-center gap-3.5">
+              <ClubEmblem id={clubId} name={clubName} size={58} />
+              <div>
+                <p className="text-[13px] font-medium text-white/70">{format(now, "EEEE d MMMM")}</p>
+                <h1 className="font-display text-[26px] leading-[1.02] sm:text-[36px]">{hello}, {clubName || "your club"}</h1>
               </div>
-              <h2 className="mt-5 font-display text-[26px] leading-[1.05] sm:text-[32px]">{next.title}</h2>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/80">
-                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-signal" />{format(new Date(next.start_time), "EEE d MMM")} · {t(next.start_time)} to {t(next.end_time)}</span>
-                <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-signal" />{next.space_name || spaceName(next.space_id)}</span>
-              </div>
-              <div className="mt-6 border-t border-dashed border-white/15 pt-4">
-                <StatusPill status={next.status} className="bg-white/10 text-white" />
-              </div>
-            </button>
-          ) : (
-            <div className="relative">
-              <span className="text-[13px] font-semibold text-white/60">Next up</span>
-              <h2 className="mt-5 font-display text-[26px] leading-tight">Nothing booked yet</h2>
-              <p className="mt-2 max-w-sm text-[14px] text-white/70">Pick a room and a time, and the student office gets your request right away.</p>
-              <button onClick={() => setShowForm(true)} className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-signal px-5 text-[14px] font-semibold">
-                <Plus className="h-4 w-4" /> Book a space
-              </button>
             </div>
-          )}
-        </section>
+            <Select value={scope} onValueChange={(v) => setScope(v as any)}>
+              <SelectTrigger aria-label="Period" className="hidden h-9 w-[160px] rounded-full border-white/15 bg-white/10 text-[13px] text-white backdrop-blur sm:flex"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="current">This mandate</SelectItem>
+                <SelectItem value="previous">Last mandate</SelectItem>
+                <SelectItem value="all">All time</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        {/* Numbers */}
-        <section className="grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-0 lg:divide-y lg:divide-border lg:rounded-[22px] lg:border lg:border-border lg:bg-white">
-          {[
-            { n: approvedCount, l: "Approved", s: "bookings in this period" },
-            { n: waiting.length, l: "Waiting", s: waiting.length ? "for the student office to answer" : "nothing waiting for the office" },
-            { n: hours, l: "Hours booked", s: "of approved room time" },
-          ].map((x) => (
-            <div key={x.l} className="rounded-2xl border border-border bg-white p-4 lg:flex lg:items-center lg:gap-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-6 lg:py-5">
-              <div className="font-display text-[30px] leading-none tabular lg:w-16 lg:text-[38px]">{loading ? "–" : x.n}</div>
-              <div className="mt-2 lg:mt-0">
-                <div className="text-[13px] font-semibold leading-tight text-ink">{x.l}</div>
-                <div className="mt-0.5 hidden text-[12.5px] text-muted-foreground lg:block">{x.s}</div>
+        </div>
+          {/* Ticket */}
+          <div className="relative p-3 sm:absolute sm:bottom-6 sm:left-7 sm:w-[420px] sm:p-0">
+            {loading ? (
+              <div className="h-[132px] animate-pulse rounded-[20px] bg-white/80" />
+            ) : next ? (
+              <button onClick={() => setSelected(next)} className="group flex w-full overflow-hidden rounded-[20px] bg-white text-left text-ink shadow-[0_24px_48px_-20px_rgba(10,8,40,.6)]">
+                <div className="flex w-[92px] shrink-0 flex-col items-center justify-center gap-0.5 border-r border-dashed border-ink/15" style={{ background: c.soft }}>
+                  <span className="text-[12px] font-semibold" style={{ color: c.bg }}>{format(new Date(next.start_time), "EEE")}</span>
+                  <span className="font-display text-[34px] leading-none tabular" style={{ color: c.bg }}>{format(new Date(next.start_time), "d")}</span>
+                  <span className="text-[12px] font-semibold" style={{ color: c.bg }}>{format(new Date(next.start_time), "MMM")}</span>
+                </div>
+                <div className="min-w-0 flex-1 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-semibold text-signal">{countdown(next.start_time)}</span>
+                    <StatusPill status={next.status} />
+                  </div>
+                  <h2 className="mt-1.5 truncate font-display text-[21px] leading-tight">{next.title}</h2>
+                  <p className="mt-1 truncate text-[13px] text-muted-foreground">{t(next.start_time)} to {t(next.end_time)}, {next.space_name || spaceName(next.space_id)}</p>
+                </div>
+              </button>
+            ) : (
+              <div className="rounded-[20px] bg-white p-5 text-ink">
+                <h2 className="font-display text-[21px]">Nothing booked yet</h2>
+                <p className="mt-1 text-[13.5px] text-muted-foreground">Pick a room and a time, and the student office gets your request right away.</p>
+                <button onClick={() => setShowForm(true)} className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-signal px-4 text-[13.5px] font-semibold text-white">
+                  <Plus className="h-4 w-4" /> Book a room
+                </button>
               </div>
-            </div>
-          ))}
-        </section>
-      </div>
+            )}
+          </div>
+      </section>
+
+      {/* This mandate, in one line of numbers */}
+      <section className="mt-4 grid grid-cols-3 overflow-hidden rounded-[22px] bg-white ring-1 ring-ink/[0.07]">
+        {[
+          { n: approvedCount, l: "Approved", s: "bookings" },
+          { n: waiting.length, l: "Waiting", s: "for the office" },
+          { n: hours, l: "Hours", s: "of room time" },
+        ].map((x, i) => (
+          <div key={x.l} className={cn("px-4 py-4 sm:px-6 sm:py-5", i > 0 && "border-l border-ink/[0.07]")}>
+            <div className="font-display text-[30px] leading-none tabular sm:text-[40px]">{loading ? "–" : x.n}</div>
+            <div className="mt-1.5 text-[12.5px] leading-tight text-muted-foreground sm:text-[13.5px]"><span className="font-semibold text-ink">{x.l}</span> {x.s}</div>
+          </div>
+        ))}
+      </section>
 
       {/* Week strip */}
       <section className="mt-5 rounded-[22px] border border-border bg-white p-4 sm:p-5">
@@ -341,7 +363,7 @@ export default function ClubDashboard() {
           {selected && (
             <>
               <DialogHeader>
-                <div className="mb-2 flex items-center gap-3"><ClubPatch id={selected.club_id} name={selected.club_name || clubName} size={28} /><StatusPill status={selected.status} /></div>
+                <div className="mb-2 flex items-center gap-3"><ClubEmblem id={selected.club_id} name={selected.club_name || clubName} size={32} /><StatusPill status={selected.status} /></div>
                 <DialogTitle className="font-display text-[22px] leading-tight">{selected.title}</DialogTitle>
                 <DialogDescription>{format(new Date(selected.start_time), "EEEE d MMMM")} · {t(selected.start_time)} to {t(selected.end_time)} · {selected.space_name || spaceName(selected.space_id)}</DialogDescription>
               </DialogHeader>

@@ -1,7 +1,8 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import { clubColor, initials } from "./brand"
+import { clubColor } from "./brand"
+import { emblemIcon } from "./emblem"
 
 export type BoardSpace = { id: string; name: string; capacity?: number }
 export type BoardBooking = {
@@ -87,6 +88,7 @@ export function RoomsBoard({
                   const z = hoursOf(b.end_time) || END
                   const dim = highlightClub && b.club_id !== highlightClub
                   const waiting = b.status === "pending"
+                  const Icon = emblemIcon(b.club_name)
                   return (
                     <button
                       key={b.id}
@@ -106,7 +108,7 @@ export function RoomsBoard({
                       }}
                     >
                       {waiting && <span className="ade-stripes pointer-events-none absolute inset-0 opacity-[0.16]" style={{ color: c.bg }} />}
-                      <span className="relative font-display text-[10px] leading-none opacity-90">{initials(b.club_name)}</span>
+                      <Icon className="relative h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden />
                       {!compact && <span className="relative truncate text-[12px] font-semibold leading-tight">{b.title}</span>}
                     </button>
                   )

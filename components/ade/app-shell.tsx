@@ -89,10 +89,11 @@ export function AppShell({
         <div className="-mx-3 flex-1 overflow-y-auto px-3">
           <NavList />
         </div>
+        {topRight && <div className={cn("mt-4 flex items-center gap-1 border-t pt-4", dark ? "border-white/10" : "border-border")}>{topRight}</div>}
         <button
           onClick={onLogout}
           className={cn(
-            "mt-4 flex h-10 items-center gap-3 rounded-xl px-3 text-[13.5px] font-medium",
+            "mt-2 flex h-10 items-center gap-3 rounded-xl px-3 text-[13.5px] font-medium",
             dark ? "text-white/50 hover:bg-white/[0.05] hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-ink",
           )}
         >
@@ -108,8 +109,6 @@ export function AppShell({
         <div className="flex items-center gap-1">{topRight}</div>
       </header>
 
-      {/* Desktop top right */}
-      <div className="fixed right-6 top-5 z-30 hidden items-center gap-1 lg:flex">{topRight}</div>
 
       <main className="min-w-0 flex-1 pb-28 lg:pb-0">{children}</main>
 

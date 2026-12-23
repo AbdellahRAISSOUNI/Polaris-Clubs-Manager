@@ -63,8 +63,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-    font-feature-settings: "ss01", "tnum" 0;
+    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -266,9 +265,12 @@
 
 /* ADE display type: Archivo stretched wide, echoing the logo */
 @layer utilities {
-  .font-display { font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; }
+  .font-display { font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.035em; font-variation-settings: "opsz" 96; }
   .font-wide { font-stretch: 112%; }
   .tabular { font-variant-numeric: tabular-nums; }
+  .ade-flag { transform-box: fill-box; transform-origin: left center; animation: ade-flag 2.6s ease-in-out infinite; }
+  @keyframes ade-flag { 0%,100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-6deg) scaleX(.94); } }
+  @media (prefers-reduced-motion: reduce) { .ade-flag { animation: none; } }
   .ade-slash { clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); }
   .ade-stripes { background-image: repeating-linear-gradient(-58deg, currentColor 0 2px, transparent 2px 9px); }
   .ade-grid-bg { background-image: linear-gradient(to right, rgba(27,20,100,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(27,20,100,.06) 1px, transparent 1px); background-size: 44px 44px; }
