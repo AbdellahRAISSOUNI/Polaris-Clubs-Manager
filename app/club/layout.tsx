@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Home, Settings, Bell, MessageSquare, Users, Ticket, CalendarRange } from "lucide-react"
-import { AppShell, type ShellItem } from "@/components/ade/app-shell"
+import { AppShell, UnreadNotifications, type ShellItem } from "@/components/ade/app-shell"
 import { ClubMark } from "@/components/ade/brand"
 import { ReservationForm } from "@/components/reservation-form"
 import { toast } from "sonner"
@@ -76,9 +76,9 @@ export default function ClubLayout({
         </MessagingProvider>
       ) : undefined,
     },
-    { href: "/club/notifications", label: "Notifications", icon: Bell },
-    { href: "/club/contact", label: "Contact the office", icon: Users },
-    { href: "/club/settings", label: "Settings", icon: Settings },
+    { href: "/club/notifications", label: "Notifications", icon: Bell, secondary: true, extra: <UnreadNotifications /> },
+    { href: "/club/contact", label: "Contact the office", icon: Users, secondary: true },
+    { href: "/club/settings", label: "Settings", icon: Settings, secondary: true },
   ]
 
   if (!clubId) {
@@ -98,6 +98,7 @@ export default function ClubLayout({
         tone="club"
         items={items}
         identity={identity}
+        account={{ name: club?.name || "Your club", role: "Club account", mark: <ClubMark id={clubId} name={club?.name} size={28} /> }}
         topRight={<NotificationBell userType="club" />}
         action={{ label: "Book a room", onClick: () => setBooking(true) }}
         onLogout={handleLogout}

@@ -5,12 +5,11 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Home, Inbox, Users, MapPin, PieChart, MessageSquare, Bell, Contact, Settings } from "lucide-react"
-import { AppShell, type ShellItem } from "@/components/ade/app-shell"
+import { AppShell, UnreadNotifications, type ShellItem } from "@/components/ade/app-shell"
 import { MessagingProvider } from "@/lib/messaging-context"
 import { MessageIndicator } from "@/components/messaging/MessageIndicator"
 import { useRouter, usePathname } from "next/navigation"
 import { useToast } from "@/components/ui/use-toast"
-import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { getAdminId } from "@/lib/storage"
 import { NotificationBell } from "@/components/notification-bell"
 import { NotificationsProvider } from "@/lib/notifications-context"
@@ -107,9 +106,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </MessagingProvider>
       ) : undefined,
     },
-    { href: "/admin/notifications", label: "Notifications", icon: Bell },
-    { href: "/admin/contact", label: "Club contacts", icon: Contact },
-    { href: "/admin/settings", label: "Settings", icon: Settings },
+    { href: "/admin/notifications", label: "Notifications", icon: Bell, secondary: true, extra: <UnreadNotifications /> },
+    { href: "/admin/contact", label: "Club contacts", icon: Contact, secondary: true },
+    { href: "/admin/settings", label: "Settings", icon: Settings, secondary: true },
   ]
 
   if (!adminId) {
@@ -131,7 +130,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         tone="office"
         items={items}
         identity={identity}
-        topRight={<><NotificationBell userType="admin" /><ThemeToggle /></>}
+        account={{ name: adminUser?.name || "Student office", role: "ADE, ENSA Tétouan", mark: <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#1B1464] text-[10.5px] font-semibold text-white">{(adminUser?.name || "Office").split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()}</span> }}
+        topRight={<NotificationBell userType="admin" />}
         onLogout={handleLogout}
       >
         <div className="px-4 py-5 sm:px-8 lg:px-10 lg:py-8">{children}</div>

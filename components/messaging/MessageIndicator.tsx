@@ -29,8 +29,8 @@ export function MessageIndicator({ userId, userType }: MessageIndicatorProps) {
   }
 
   return (
-    <Badge variant="destructive" className="ml-2">
-      {unreadCount}
-    </Badge>
+    <span className="ml-auto min-w-[18px] rounded-[5px] bg-[#1B1464]/[0.08] px-1 text-center text-[11px] font-semibold leading-[18px] text-[#1B1464] tabular-nums">
+      {unreadCount > 99 ? "99+" : unreadCount}
+    </span>
   )
 } 

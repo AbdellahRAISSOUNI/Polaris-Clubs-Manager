@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { addDays, format, isSameDay, startOfWeek } from "date-fns"
-import { ArrowDown, CalendarRange, Check, Clock, Home, Inbox, MapPin, MessageSquare, Search, Users, X } from "lucide-react"
+import { ArrowDown, Bell, CalendarRange, Check, Clock, Home, Inbox, MapPin, MessageSquare, Settings, Users, X } from "lucide-react"
 import { AdeLogo, ClubMark, StatusPill } from "@/components/ade/brand"
 import { RoomsBoard, type BoardBooking } from "@/components/ade/rooms-board"
 import { cn } from "@/lib/utils"
@@ -78,9 +78,11 @@ function BoardDemo() {
     [Home, "Home", null, false],
     [Inbox, "Requests", waiting, false],
     [CalendarRange, "Campus board", null, true],
-    [MapPin, "Rooms", null, false],
     [Users, "Clubs", null, false],
+    [MapPin, "Rooms", null, false],
     [MessageSquare, "Messages", null, false],
+    [Bell, "Notifications", null, false],
+    [Settings, "Settings", null, false],
   ]
 
   return (
@@ -91,17 +93,27 @@ function BoardDemo() {
         <span className="mx-auto text-[11.5px] font-medium text-graphite-3">ADE Clubs</span>
       </div>
       <div className="flex">
-        {/* sidebar */}
-        <div className="hidden w-[188px] shrink-0 flex-col px-2.5 pb-3 pt-3 lg:flex">
-          <div className="mb-3 flex h-8 items-center gap-2 px-2"><AdeLogo className="h-5" /><span className="text-[12px] text-graphite-2">Student office</span></div>
-          <div className="mb-3 flex h-8 items-center gap-2 rounded-md px-2 text-[12.5px] text-graphite-3 shadow-[0_0_0_1px_#E7E8ED]"><Search className="h-3.5 w-3.5" />Search</div>
-          {nav.map(([Icon, label, n, on]) => (
-            <div key={label} className={cn("flex h-7 items-center gap-2 rounded-md px-2 text-[12.5px]", on ? "bg-white font-medium text-graphite shadow-[0_0_0_1px_#E7E8ED]" : "text-graphite-2")}>
-              <Icon className={cn("h-3.5 w-3.5", on ? "text-graphite" : "text-graphite-3")} strokeWidth={1.8} />
-              <span className="flex-1">{label}</span>
-              {n ? <span className="rounded-[4px] bg-[#FF6B00] px-1 text-[10.5px] font-semibold leading-[16px] text-white tabular">{n}</span> : null}
-            </div>
-          ))}
+        {/* sidebar, the same one the student office signs in to */}
+        <div className="hidden w-[200px] shrink-0 flex-col px-2.5 py-2 lg:flex">
+          <div className="flex h-9 items-center gap-2 pl-1.5">
+            <AdeLogo className="h-[18px]" /><span className="h-3.5 w-px bg-line" /><span className="text-[12px] font-medium text-graphite">Student office</span>
+          </div>
+          <nav className="mt-3 flex flex-col gap-0.5" aria-label="Demo navigation">
+            {nav.map(([Icon, label, n, on], k) => (
+              <div key={label}>
+                {k === 6 && <div className="mx-2 my-2.5 h-px bg-line" />}
+                <div className={cn("flex h-7 items-center gap-2 rounded-md px-2 text-[12.5px]", on ? "bg-white font-medium text-graphite shadow-[0_0_0_1px_#E4E5EB,0_1px_2px_rgba(14,15,27,.05)]" : "text-graphite-2")}>
+                  <Icon className={cn("h-3.5 w-3.5", on ? "text-[#1B1464]" : "text-graphite-3")} strokeWidth={on ? 2 : 1.8} />
+                  <span className="flex-1">{label}</span>
+                  {n ? <span className="min-w-[16px] rounded-[4px] bg-[#FF6B00] px-1 text-center text-[10.5px] font-semibold leading-[16px] text-white tabular">{n}</span> : null}
+                </div>
+              </div>
+            ))}
+          </nav>
+          <div className="mt-auto flex items-center gap-2 rounded-lg bg-white p-1.5 shadow-[0_0_0_1px_#E7E8ED]">
+            <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#1B1464] text-[9.5px] font-semibold text-white">SO</span>
+            <div className="min-w-0 leading-tight"><div className="truncate text-[12px] font-medium">Student Office</div><div className="text-[11px] text-graphite-3">ADE, ENSA Tétouan</div></div>
+          </div>
         </div>
         {/* main sheet */}
         <div className="min-w-0 flex-1 bg-white lg:my-2 lg:mr-2 lg:rounded-[8px] lg:shadow-[0_0_0_1px_#E7E8ED]">
@@ -122,7 +134,7 @@ function BoardDemo() {
           <div className="flex flex-col xl:flex-row">
             <div className="min-w-0 flex-1 overflow-x-auto px-3 pb-2 pt-3 sm:px-5">
               <div className="min-w-[640px]">
-                {day && <RoomsBoard spaces={ROOMS} bookings={bookings} day={day} now={isSameDay(now, day) ? now : undefined} selectedId={selectedId} labelWidth={132} onSelect={(b) => setSelectedId(b.id)} />}
+                {day && <RoomsBoard spaces={ROOMS} bookings={bookings} day={day} now={isSameDay(now, day) ? now : undefined} selectedId={selectedId} labelWidth={156} onSelect={(b) => setSelectedId(b.id)} />}
               </div>
               <div className="flex items-center gap-4 pb-1 pt-3 text-[11.5px] text-graphite-3">
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-[3px] border border-[#3B49DF]/20 bg-[#3B49DF]/10" />Approved</span>
