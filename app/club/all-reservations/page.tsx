@@ -168,21 +168,21 @@ function AllReservationsContent() {
     switch (status.toLowerCase()) {
       case "approved":
         return {
-          color: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-300 dark:border-green-700',
+          color: 'bg-white border-line text-[#127A4E]',
           icon: <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />,
           label: 'Approved',
           description: 'This reservation has been approved.'
         }
       case "pending":
         return {
-          color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700',
+          color: 'bg-white border-line text-[#9A5B00]',
           icon: <Clock3 className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />,
           label: 'Pending',
           description: 'This reservation is awaiting approval.'
         }
       case "rejected":
         return {
-          color: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700',
+          color: 'bg-white border-line text-[#B4282D]',
           icon: <X className="h-5 w-5 text-red-600 dark:text-red-400" />,
           label: 'Rejected',
           description: 'This reservation has been rejected.'
@@ -204,13 +204,13 @@ function AllReservationsContent() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
-      <main className="flex-1 p-4 md:p-6 space-y-6">
+    <div className="flex flex-col">
+      <main className="flex-1 space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">All Clubs Calendar</h1>
-          <p className="text-muted-foreground">
-            View reservations from all clubs across the campus
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Campus board</h1>
+          <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+            What every club has booked, so you can pick a free room and time.
           </p>
         </div>
 
@@ -377,15 +377,15 @@ function AllReservationsContent() {
             </div>
             <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-green-500"></div>
+                <div className="h-3 w-3 rounded-full bg-[#1F9D63]"></div>
                 <span>Approved</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
+                <div className="h-3 w-3 rounded-full bg-[#F29D0C]"></div>
                 <span>Pending</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-red-500"></div>
+                <div className="h-3 w-3 rounded-full bg-[#E5484D]"></div>
                 <span>Rejected</span>
                       </div>
                     </div>

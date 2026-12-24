@@ -103,7 +103,7 @@ export default function ClubLayout({
         action={{ label: "Book a room", onClick: () => setBooking(true) }}
         onLogout={handleLogout}
       >
-        {children}
+        {pathname?.startsWith("/club/dashboard") || pathname?.startsWith("/club/messages") ? children : <div className="mx-auto max-w-[1180px] px-4 py-5 sm:px-8 lg:px-10 lg:py-8">{children}</div>}
       </AppShell>
       {booking && <ReservationForm selectedDate={new Date()} onClose={() => setBooking(false)} />}
     </NotificationsProvider>

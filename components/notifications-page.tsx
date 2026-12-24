@@ -54,19 +54,19 @@ const NotificationIcon = ({ type, senderId }: { type: string, senderId?: string 
   switch (type) {
     case 'success':
       return (
-        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-green-100 dark:bg-green-900/30">
+        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper">
           <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 dark:text-green-400" />
         </div>
       )
     case 'error':
       return (
-        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-100 dark:bg-red-900/30">
+        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper">
           <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-600 dark:text-red-400" />
         </div>
       )
     case 'warning':
       return (
-        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
+        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper">
           <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-600 dark:text-yellow-400" />
         </div>
       )
@@ -292,7 +292,7 @@ export function NotificationsPage() {
           transition={{ duration: 0.3 }}
           className="px-4 sm:px-0"
         >
-          <Card className="p-6 sm:p-8 text-center glass shadow-apple border-0 rounded-3xl">
+          <Card className="p-6 sm:p-8 text-center glass shadow-apple border-0 rounded-xl">
             <Bell className="mx-auto h-10 w-10 sm:h-12 sm:w-12 mb-3 sm:mb-4 text-gray-400" />
             <p className="text-base sm:text-lg font-medium">No notifications</p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -321,11 +321,11 @@ export function NotificationsPage() {
               transition={{ duration: 0.3, delay: index * 0.05 }}
             >
               <Card
-                className={`glass shadow-apple border-0 rounded-3xl transition-apple overflow-hidden ${
+                className={`glass shadow-apple border-0 rounded-xl transition-apple overflow-hidden ${
                   !notification.is_read 
                     ? 'ring-2 ring-blue-500/30 dark:ring-blue-400/30' 
                     : ''
-                } ${isSelected ? 'ring-2 ring-blue-500 dark:ring-blue-400' : ''} hover:shadow-apple-lg`}
+                } ${isSelected ? 'ring-1 ring-[#1B1464]' : ''} hover:shadow-apple-lg`}
               >
               <div className="p-3 sm:p-4 md:p-5">
                 <div className="flex items-start gap-3 sm:gap-4">
@@ -390,7 +390,7 @@ export function NotificationsPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleMarkAsRead(notification.id)}
-                            className="text-xs h-7 sm:h-8 flex-1 sm:flex-auto rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                            className="text-xs h-7 sm:h-8 flex-1 sm:flex-auto rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                           >
                             <MailOpen className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                             Mark as read
@@ -402,7 +402,7 @@ export function NotificationsPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => setNotificationToDelete(notification.id)}
-                          className="text-xs h-7 sm:h-8 text-red-500 hover:text-red-700 hover:bg-red-50/50 dark:hover:bg-red-950/30 flex-1 sm:flex-auto rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                          className="text-xs h-7 sm:h-8 text-red-500 hover:text-red-700 hover:bg-red-50/50 dark:hover:bg-red-950/30 flex-1 sm:flex-auto rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                         >
                           <Trash2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                           Delete
@@ -423,8 +423,8 @@ export function NotificationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pb-8 sm:pb-12 overflow-x-hidden">
-      <div className="w-full sm:container sm:mx-auto py-4 sm:py-8 px-0 sm:px-4 md:px-6 lg:px-8 sm:max-w-4xl">
+    <div>
+      <div className="w-full max-w-3xl">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -432,11 +432,11 @@ export function NotificationsPage() {
           className="flex flex-col gap-4 sm:gap-6 mb-4 sm:mb-6 px-4 sm:px-0"
         >
           <div>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
+            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">
               Notifications
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2">
-              Stay updated with important information
+            <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+              Approvals, declines and messages about your bookings.
             </p>
           </div>
           
@@ -444,12 +444,12 @@ export function NotificationsPage() {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="flex items-center gap-1.5 text-sm h-9 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple">
+                  <Button variant="outline" size="sm" className="flex items-center gap-1.5 text-sm h-9 rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple">
                     <Filter className="h-4 w-4" />
                     Status
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="text-sm glass-strong border-0 shadow-apple-lg rounded-2xl">
+                <DropdownMenuContent align="start" className="text-sm border border-line bg-white shadow-apple-lg rounded-lg">
                   <DropdownMenuItem onClick={() => { setFilter('all'); setActiveTab('all'); }} className="rounded-xl">
                     All notifications
                   </DropdownMenuItem>
@@ -468,7 +468,7 @@ export function NotificationsPage() {
                 variant={showFilters ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowFilters(!showFilters)}
-                className={`flex items-center gap-1.5 text-sm h-9 rounded-2xl border-0 shadow-apple hover:shadow-apple-lg transition-apple ${
+                className={`flex items-center gap-1.5 text-sm h-9 rounded-lg border-0 shadow-apple hover:shadow-apple-lg transition-apple ${
                   showFilters 
                     ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white' 
                     : 'glass'
@@ -485,7 +485,7 @@ export function NotificationsPage() {
                 onClick={refreshNotifications} 
                 variant="outline" 
                 size="sm"
-                className="flex items-center gap-1.5 text-sm h-9 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                className="flex items-center gap-1.5 text-sm h-9 rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -512,7 +512,7 @@ export function NotificationsPage() {
                   onClick={markAllAsRead} 
                   variant="outline" 
                   size="sm"
-                  className="flex items-center gap-1.5 text-sm h-9 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                  className="flex items-center gap-1.5 text-sm h-9 rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                 >
                   <MailOpen className="h-4 w-4" />
                   Mark all as read
@@ -526,7 +526,7 @@ export function NotificationsPage() {
                   onClick={() => setIsDeleteAllDialogOpen(true)} 
                   variant="outline" 
                   size="sm"
-                  className="flex items-center gap-1.5 text-sm h-9 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple text-red-500 hover:text-red-700 hover:bg-red-50/50 dark:hover:bg-red-950/30"
+                  className="flex items-center gap-1.5 text-sm h-9 rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple text-red-500 hover:text-red-700 hover:bg-red-50/50 dark:hover:bg-red-950/30"
                 >
                   <Trash2 className="h-4 w-4" />
                   Delete all
@@ -544,7 +544,7 @@ export function NotificationsPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="rounded-3xl glass border-0 shadow-apple-lg p-3 sm:p-4 flex flex-wrap items-center gap-2 sm:gap-3 mb-4 sm:mb-6 mx-4 sm:mx-0"
+            className="rounded-xl glass border-0 shadow-apple-lg p-3 sm:p-4 flex flex-wrap items-center gap-2 sm:gap-3 mb-4 sm:mb-6 mx-4 sm:mx-0"
           >
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <Badge variant="secondary" className="text-xs sm:text-sm glass border-0 shadow-apple">
@@ -555,7 +555,7 @@ export function NotificationsPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setSelectedNotifications(new Set())}
-                  className="h-7 sm:h-8 text-xs rounded-2xl"
+                  className="h-7 sm:h-8 text-xs rounded-lg"
                 >
                   Clear
                 </Button>
@@ -568,7 +568,7 @@ export function NotificationsPage() {
                   size="sm"
                   onClick={() => handleBulkNotificationAction('markRead')}
                   disabled={isBulkActionLoading}
-                  className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                  className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                 >
                   {isBulkActionLoading ? (
                     <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -584,7 +584,7 @@ export function NotificationsPage() {
                   size="sm"
                   onClick={() => handleBulkNotificationAction('markUnread')}
                   disabled={isBulkActionLoading}
-                  className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                  className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                 >
                   {isBulkActionLoading ? (
                     <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -604,7 +604,7 @@ export function NotificationsPage() {
                     }
                   }}
                   disabled={isBulkActionLoading}
-                  className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                  className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg bg-white border border-line text-[#B4282D] hover:bg-[#FDF1F1] shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                 >
                   {isBulkActionLoading ? (
                     <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -629,7 +629,7 @@ export function NotificationsPage() {
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
             className="mb-4 sm:mb-6 overflow-hidden mx-4 sm:mx-0"
           >
-            <Card className="glass shadow-apple border-0 rounded-3xl">
+            <Card className="glass shadow-apple border-0 rounded-xl">
               <CardContent className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                   <div>
@@ -649,10 +649,10 @@ export function NotificationsPage() {
                         }
                       }}
                     >
-                      <SelectTrigger className="mt-1 h-10 text-xs rounded-2xl glass border-0 shadow-apple">
+                      <SelectTrigger className="mt-1 h-10 text-xs rounded-lg glass border-0 shadow-apple">
                         <SelectValue placeholder="Select scope" />
                       </SelectTrigger>
-                      <SelectContent className="glass-strong border-0 shadow-apple-lg rounded-2xl">
+                      <SelectContent className="border border-line bg-white shadow-apple-lg rounded-lg">
                         <SelectItem value="mandate" className="rounded-xl">Mandat ADE</SelectItem>
                         <SelectItem value="academicYear" className="rounded-xl">Année scolaire</SelectItem>
                         <SelectItem value="all" className="rounded-xl">All</SelectItem>
@@ -665,10 +665,10 @@ export function NotificationsPage() {
                       <div>
                         <Label className="text-xs">Period</Label>
                         <Select value={periodMode} onValueChange={(v) => setPeriodMode(v as any)}>
-                          <SelectTrigger className="mt-1 h-10 text-xs rounded-2xl glass border-0 shadow-apple">
+                          <SelectTrigger className="mt-1 h-10 text-xs rounded-lg glass border-0 shadow-apple">
                             <SelectValue placeholder="Select period" />
                           </SelectTrigger>
-                          <SelectContent className="glass-strong border-0 shadow-apple-lg rounded-2xl">
+                          <SelectContent className="border border-line bg-white shadow-apple-lg rounded-lg">
                             <SelectItem value="current" className="rounded-xl">Current</SelectItem>
                             <SelectItem value="previous" className="rounded-xl">Previous</SelectItem>
                             <SelectItem value="specific" className="rounded-xl">Specific</SelectItem>
@@ -684,10 +684,10 @@ export function NotificationsPage() {
                             setSpecificPeriodId(v)
                           }}
                         >
-                          <SelectTrigger className="mt-1 h-10 text-xs rounded-2xl glass border-0 shadow-apple">
+                          <SelectTrigger className="mt-1 h-10 text-xs rounded-lg glass border-0 shadow-apple">
                             <SelectValue placeholder="Select..." />
                           </SelectTrigger>
-                          <SelectContent className="glass-strong border-0 shadow-apple-lg rounded-2xl">
+                          <SelectContent className="border border-line bg-white shadow-apple-lg rounded-lg">
                             {(periodScope === "mandate" ? mandates : academicYears).map((p) => {
                               const start = new Date(p.start_date)
                               const end = new Date(p.end_date)
@@ -716,7 +716,7 @@ export function NotificationsPage() {
 
       <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6 px-4 sm:px-0">
-          <TabsList className="h-10 grid grid-cols-3 glass border-0 shadow-apple rounded-2xl p-1">
+          <TabsList className="h-10 grid grid-cols-3 glass border-0 shadow-apple rounded-lg p-1">
             <TabsTrigger value="all" className="text-sm rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-gray-800 data-[state=active]:shadow-apple transition-apple">
               All
               <Badge variant="secondary" className="ml-2 text-xs glass border-0">{notifications.length}</Badge>
@@ -792,7 +792,7 @@ export function NotificationsPage() {
       
       {/* Delete Single Notification Dialog */}
       <AlertDialog open={!!notificationToDelete} onOpenChange={(open) => !open && setNotificationToDelete(null)}>
-        <AlertDialogContent className="max-w-[90vw] sm:max-w-[425px] p-4 sm:p-6 glass-strong border-0 rounded-3xl shadow-apple-lg">
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-[425px] p-4 sm:p-6 border border-line bg-white rounded-xl shadow-apple-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base sm:text-lg bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
               Delete Notification
@@ -802,10 +802,10 @@ export function NotificationsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel className="mt-0 text-sm h-9 rounded-2xl glass border-0 shadow-apple">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="mt-0 text-sm h-9 rounded-lg glass border-0 shadow-apple">Cancel</AlertDialogCancel>
             <AlertDialogAction 
               onClick={() => notificationToDelete && handleDeleteNotification(notificationToDelete)}
-              className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-sm h-9 rounded-2xl shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+              className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-sm h-9 rounded-lg shadow-apple hover:shadow-apple-lg border-0 transition-apple"
             >
               Delete
             </AlertDialogAction>
@@ -815,7 +815,7 @@ export function NotificationsPage() {
       
       {/* Delete All Notifications Dialog */}
       <AlertDialog open={isDeleteAllDialogOpen} onOpenChange={setIsDeleteAllDialogOpen}>
-        <AlertDialogContent className="max-w-[90vw] sm:max-w-[425px] p-4 sm:p-6 glass-strong border-0 rounded-3xl shadow-apple-lg">
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-[425px] p-4 sm:p-6 border border-line bg-white rounded-xl shadow-apple-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base sm:text-lg bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
               Delete All Notifications
@@ -825,10 +825,10 @@ export function NotificationsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel className="mt-0 text-sm h-9 rounded-2xl glass border-0 shadow-apple">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="mt-0 text-sm h-9 rounded-lg glass border-0 shadow-apple">Cancel</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleDeleteAllNotifications}
-              className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-sm h-9 rounded-2xl shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+              className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-sm h-9 rounded-lg shadow-apple hover:shadow-apple-lg border-0 transition-apple"
             >
               Delete All
             </AlertDialogAction>

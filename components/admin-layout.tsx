@@ -134,7 +134,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         topRight={<NotificationBell userType="admin" />}
         onLogout={handleLogout}
       >
-        <div className="px-4 py-5 sm:px-8 lg:px-10 lg:py-8">{children}</div>
+        {pathname?.startsWith("/admin/messages") ? children : <div className="mx-auto max-w-[1180px] px-4 py-5 sm:px-8 lg:px-10 lg:py-8">{children}</div>}
       </AppShell>
     </NotificationsProvider>
   )

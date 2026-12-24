@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight, Info, ZoomIn, ZoomOut, Maximize, Minimize, X
 import { addDays, addMonths, addWeeks, format, getDay, getDaysInMonth, isSameDay, isSameMonth, startOfMonth, startOfWeek, subMonths, subWeeks } from "date-fns"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { clubColor as adeClubColor } from "@/components/ade/brand"
 
 interface Reservation {
   id: string;
@@ -79,16 +80,7 @@ export function BigCalendar({
 
   // Enhanced club colors with better contrast and visual appeal
   const clubColors = [
-    { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-800 dark:text-blue-300", border: "border-blue-300 dark:border-blue-700", hover: "hover:bg-blue-200 dark:hover:bg-blue-800/50" },
-    { bg: "bg-emerald-100 dark:bg-emerald-900/30", text: "text-emerald-800 dark:text-emerald-300", border: "border-emerald-300 dark:border-emerald-700", hover: "hover:bg-emerald-200 dark:hover:bg-emerald-800/50" },
-    { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-800 dark:text-purple-300", border: "border-purple-300 dark:border-purple-700", hover: "hover:bg-purple-200 dark:hover:bg-purple-800/50" },
-    { bg: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-800 dark:text-amber-300", border: "border-amber-300 dark:border-amber-700", hover: "hover:bg-amber-200 dark:hover:bg-amber-800/50" },
-    { bg: "bg-pink-100 dark:bg-pink-900/30", text: "text-pink-800 dark:text-pink-300", border: "border-pink-300 dark:border-pink-700", hover: "hover:bg-pink-200 dark:hover:bg-pink-800/50" },
-    { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-800 dark:text-indigo-300", border: "border-indigo-300 dark:border-indigo-700", hover: "hover:bg-indigo-200 dark:hover:bg-indigo-800/50" },
-    { bg: "bg-rose-100 dark:bg-rose-900/30", text: "text-rose-800 dark:text-rose-300", border: "border-rose-300 dark:border-rose-700", hover: "hover:bg-rose-200 dark:hover:bg-rose-800/50" },
-    { bg: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-800 dark:text-orange-300", border: "border-orange-300 dark:border-orange-700", hover: "hover:bg-orange-200 dark:hover:bg-orange-800/50" },
-    { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-800 dark:text-teal-300", border: "border-teal-300 dark:border-teal-700", hover: "hover:bg-teal-200 dark:hover:bg-teal-800/50" },
-    { bg: "bg-cyan-100 dark:bg-cyan-900/30", text: "text-cyan-800 dark:text-cyan-300", border: "border-cyan-300 dark:border-cyan-700", hover: "hover:bg-cyan-200 dark:hover:bg-cyan-800/50" }
+    { bg: "bg-white", text: "text-graphite", border: "border-line border-l-[3px]", hover: "hover:bg-paper" },
   ]
 
   // Status colors
@@ -309,12 +301,10 @@ export function BigCalendar({
             getCellHeight(dayReservations.length > 0),
             "p-1 sm:p-2 border transition-all duration-200 ease-in-out",
             isCurrentMonth 
-              ? 'bg-white dark:bg-gray-950' 
-              : 'bg-gray-50 dark:bg-gray-900 text-gray-400 dark:text-gray-600',
-            isToday 
-              ? 'ring-2 ring-blue-500 dark:ring-blue-400 ring-inset' 
-              : '',
-            'hover:bg-gray-50 dark:hover:bg-gray-900/50'
+              ? 'bg-white' 
+              : 'bg-paper/60 text-graphite-3',
+            'border-line',
+            'hover:bg-paper/70'
           )}
           onClick={() => {
             // iOS-like behavior: on mobile month grid, tap a day to view its events.
@@ -335,13 +325,11 @@ export function BigCalendar({
           }}
         >
           <div className={cn(
-            "text-right mb-0.5 sm:mb-1",
-            "text-xs sm:text-sm font-medium",
-            isToday 
-              ? 'text-blue-600 dark:text-blue-400' 
-              : ''
+            "mb-0.5 flex justify-end sm:mb-1",
+            "text-xs sm:text-[13px] font-medium tabular-nums",
+            isCurrentMonth ? 'text-graphite' : 'text-graphite-3'
           )}>
-            {formattedDate}
+            <span className={cn("inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1", isToday ? 'bg-[#FF6B00] text-white' : '')}>{formattedDate}</span>
           </div>
           
           <div className={cn(
@@ -352,10 +340,7 @@ export function BigCalendar({
           )}>
             {dayReservations.length === 0 ? (
               <div className="h-full w-full flex items-center justify-center">
-                <span className="text-gray-400 dark:text-gray-500">
-                  <span className="sm:hidden text-lg">-</span>
-                  <span className="hidden sm:inline text-xs">No reservations</span>
-                </span>
+
               </div>
             ) : (
               <>
@@ -398,9 +383,10 @@ export function BigCalendar({
                               clubColor.text,
                               clubColor.border,
                               clubColor.hover,
-                              'transition-colors cursor-pointer shadow-sm overflow-hidden',
-                              isHighlighted ? 'ring-2 ring-blue-500 dark:ring-blue-400' : ''
+                              'transition-colors cursor-pointer overflow-hidden',
+                              isHighlighted ? 'ring-2 ring-[#FF6B00]/60' : ''
                             )}
+                            style={{ borderLeftColor: adeClubColor(reservation.club_id).bg }}
                             onClick={(e) => {
                               e.stopPropagation()
                               onReservationSelect?.(reservation)
@@ -527,7 +513,7 @@ export function BigCalendar({
       days.push(
         <div key={`day-${i}`} className={cn(
           "md:border-r md:last:border-r-0 border-b last:border-b-0 md:border-b-0",
-          isToday ? 'bg-blue-50/30 dark:bg-blue-900/20' : '',
+          isToday ? 'bg-[#FF6B00]/[0.03]' : '',
           "transition-all duration-200 ease-in-out"
         )}>
           {/* Day header - Always visible */}
@@ -538,7 +524,7 @@ export function BigCalendar({
             "sticky md:static top-0",
             "bg-gray-50 dark:bg-gray-900 md:bg-transparent",
             "z-10",
-            isToday ? 'text-blue-600 dark:text-blue-400' : ''
+            isToday ? 'text-[#FF6B00]' : ''
           )}>
             <div className="flex md:block items-baseline gap-2 md:gap-0 md:text-center">
               <div className="text-sm font-medium opacity-80">{dayName}</div>
@@ -559,8 +545,8 @@ export function BigCalendar({
             dayReservations.length === 0 ? "flex items-center justify-center" : ""
           )}>
             {dayReservations.length === 0 ? (
-              <div className="text-xs text-gray-400 dark:text-gray-500">
-                No reservations
+              <div className="text-xs text-graphite-3">
+                Nothing booked
               </div>
             ) : (
               dayReservations.map(reservation => {
@@ -574,10 +560,11 @@ export function BigCalendar({
                       <TooltipTrigger asChild>
                         <div 
                           className={`
-                            p-2 rounded-md border shadow-sm 
+                            p-2 rounded-md border 
                             ${clubColor.bg} ${clubColor.text} ${clubColor.border} ${clubColor.hover} 
                             transition-colors cursor-pointer text-sm
                           `}
+                          style={{ borderLeftColor: adeClubColor(reservation.club_id).bg }}
                           onClick={() => onReservationSelect?.(reservation)}
                         >
                           <div className="flex items-start justify-between gap-2">

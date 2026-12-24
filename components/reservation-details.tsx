@@ -59,11 +59,11 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
   const statusLabel = status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"
   const statusPillClass =
     status === "approved"
-      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-300 dark:border-green-700"
+      ? "bg-white border-line border text-[#127A4E]"
       : status === "pending"
-        ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700"
+        ? "bg-white border-line border text-[#9A5B00]"
         : status === "rejected"
-          ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border-red-300 dark:border-red-700"
+          ? "bg-white border-line border text-[#B4282D]"
           : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300 border-gray-300 dark:border-gray-700"
 
   const handleApprove = async () => {
@@ -234,7 +234,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
   return (
     <>
       <Dialog open={true} onOpenChange={onClose}>
-        <DialogContent className="p-0 overflow-hidden w-[100dvw] h-[100dvh] max-w-none rounded-none sm:rounded-3xl sm:h-[90vh] sm:max-h-[90vh] sm:max-w-[540px] [&>button.absolute.right-4.top-4]:hidden" style={{ maxHeight: '100dvh' }}>
+        <DialogContent className="p-0 overflow-hidden w-[100dvw] h-[100dvh] max-w-none rounded-none sm:rounded-xl sm:h-[90vh] sm:max-h-[90vh] sm:max-w-[540px] [&>button.absolute.right-4.top-4]:hidden" style={{ maxHeight: '100dvh' }}>
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -250,12 +250,12 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                       <img
                         src={reservation.clubLogo}
                         alt={reservation.clubName}
-                        className="h-14 w-14 sm:h-12 sm:w-12 rounded-2xl object-cover ring-2 ring-white/30 dark:ring-gray-800/50 flex-shrink-0 shadow-apple"
+                        className="h-14 w-14 sm:h-12 sm:w-12 rounded-lg object-cover ring-2 ring-white/30 dark:ring-gray-800/50 flex-shrink-0 shadow-apple"
                       />
-                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
                     </div>
                   ) : (
-                    <div className="h-14 w-14 sm:h-12 sm:w-12 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 ring-2 ring-white/30 dark:ring-gray-800/50 flex-shrink-0 shadow-apple backdrop-blur-sm" />
+                    <div className="h-14 w-14 sm:h-12 sm:w-12 rounded-lg bg-paper ring-2 ring-white/30 dark:ring-gray-800/50 flex-shrink-0 shadow-apple backdrop-blur-sm" />
                   )}
 
                   <div className="min-w-0">
@@ -278,7 +278,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 sm:h-9 sm:w-9 rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                    className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                     onClick={onClose}
                     aria-label="Close"
                   >
@@ -294,7 +294,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mx-5 sm:mx-6 mt-4 sm:mt-5 bg-red-50/80 dark:bg-red-900/30 text-red-600 dark:text-red-400 p-3 sm:p-4 rounded-2xl text-xs sm:text-sm glass border border-red-200/50 dark:border-red-800/50 backdrop-blur-sm"
+                className="mx-5 sm:mx-6 mt-4 sm:mt-5 bg-red-50/80 dark:bg-red-900/30 text-red-600 dark:text-red-400 p-3 sm:p-4 rounded-lg text-xs sm:text-sm glass border border-red-200/50 dark:border-red-800/50 backdrop-blur-sm"
               >
                 {error}
               </motion.div>
@@ -327,7 +327,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                 className="space-y-4"
               >
                 {/* When / Where */}
-                <div className="rounded-3xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl">
+                <div className="rounded-xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl">
                   <div className="grid grid-cols-1 gap-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
@@ -366,7 +366,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="rounded-3xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl"
+                    className="rounded-xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl"
                   >
                     <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-3">
                       {status === "rejected" ? "Rejection Reason" : "Admin Message"}
@@ -388,7 +388,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     </div>
 
                     {/* Shared message input */}
-                    <div className="rounded-3xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl">
+                    <div className="rounded-xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl">
                       <Label htmlFor="decision-message" className="text-xs font-medium text-muted-foreground mb-3 block">
                         Message to the club (optional)
                       </Label>
@@ -397,7 +397,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                         placeholder="Add a note for the club (optional)"
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        className="min-h-[100px] text-sm resize-none rounded-2xl glass border-0 shadow-apple bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm focus:bg-white dark:focus:bg-gray-900/70 transition-apple"
+                        className="min-h-[100px] text-sm resize-none rounded-lg glass border-0 shadow-apple bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm focus:bg-white dark:focus:bg-gray-900/70 transition-apple"
                       />
                     </div>
 
@@ -408,7 +408,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                           type="button"
                           onClick={handleApprove}
                           disabled={isSubmitting}
-                          className="w-full h-12 text-base font-semibold rounded-2xl bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                          className="w-full h-12 text-base font-semibold rounded-lg bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                         >
                           {isSubmitting ? (
                             <>
@@ -426,7 +426,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                           variant="destructive"
                           onClick={handleReject}
                           disabled={isSubmitting}
-                          className="w-full h-12 text-base font-semibold rounded-2xl bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                          className="w-full h-12 text-base font-semibold rounded-lg bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                         >
                           {isSubmitting ? (
                             <>
@@ -455,7 +455,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                       variant="outline"
                       onClick={() => setShowDeleteConfirm(true)}
                       disabled={isSubmitting}
-                      className="w-full h-12 rounded-2xl text-red-600 dark:text-red-400 border-0 glass border-red-200/50 dark:border-red-800/50 hover:bg-red-50/80 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-300 shadow-apple hover:shadow-apple-lg transition-apple backdrop-blur-sm"
+                      className="w-full h-12 rounded-lg text-red-600 dark:text-red-400 border-0 glass border-red-200/50 dark:border-red-800/50 hover:bg-red-50/80 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-300 shadow-apple hover:shadow-apple-lg transition-apple backdrop-blur-sm"
                     >
                       {isSubmitting ? (
                         <>
@@ -479,7 +479,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
       </Dialog>
 
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-        <AlertDialogContent className="max-w-[90vw] sm:max-w-[400px] p-5 sm:p-6 glass-strong border-0 rounded-3xl shadow-apple-lg">
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-[400px] p-5 sm:p-6 border border-line bg-white rounded-xl shadow-apple-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg sm:text-xl font-semibold">Delete Reservation?</AlertDialogTitle>
             <AlertDialogDescription className="text-xs sm:text-sm text-muted-foreground mt-2">
@@ -489,13 +489,13 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-3 sm:gap-3 flex-col sm:flex-row mt-6">
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <AlertDialogCancel disabled={isSubmitting} className="mt-0 text-xs sm:text-sm h-11 sm:h-11 rounded-2xl glass border-0 shadow-apple">Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={isSubmitting} className="mt-0 text-xs sm:text-sm h-11 sm:h-11 rounded-lg glass border-0 shadow-apple">Cancel</AlertDialogCancel>
             </motion.div>
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <AlertDialogAction
                 onClick={handleDelete}
                 disabled={isSubmitting}
-                className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-xs sm:text-sm h-11 sm:h-11 rounded-2xl border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-xs sm:text-sm h-11 sm:h-11 rounded-lg border-0 shadow-apple hover:shadow-apple-lg transition-apple"
               >
                 {isSubmitting ? "Deleting..." : "Delete Reservation"}
               </AlertDialogAction>

@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/use-toast"
 import { AlertCircle, CheckCircle, Loader2, LogIn, Mail, Lock, Building2, Shield, Linkedin } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
+import { AdeLogo } from "@/components/ade/brand"
 import { Checkbox } from "@/components/ui/checkbox"
 
 export default function LoginPage() {
@@ -192,257 +192,95 @@ export default function LoginPage() {
     }
   }
 
-  return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-white dark:from-indigo-950 dark:via-blue-900 dark:to-indigo-900 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div 
-            className="absolute -top-20 -left-20 w-96 h-96 bg-blue-200/40 dark:bg-blue-500/20 rounded-full blur-3xl"
-            style={{
-              animation: 'slowPulse 12s ease-in-out infinite'
-            }}
-          ></div>
-          <div 
-            className="absolute top-1/3 right-20 w-[30rem] h-[30rem] bg-indigo-200/40 dark:bg-indigo-500/20 rounded-full blur-3xl"
-            style={{
-              animation: 'slowPulse 12s ease-in-out infinite',
-              animationDelay: '3s'
-            }}
-          ></div>
-          <div 
-            className="absolute bottom-20 left-1/3 w-[25rem] h-[25rem] bg-purple-200/40 dark:bg-purple-500/20 rounded-full blur-3xl"
-            style={{
-              animation: 'slowPulse 12s ease-in-out infinite',
-              animationDelay: '6s'
-            }}
-          ></div>
-        </div>
-      </div>
+  const isClub = activeTab === "club"
+  const email = isClub ? clubEmail : adminEmail
+  const password = isClub ? clubPassword : adminPassword
 
-      <div className={`w-full max-w-md px-4 relative z-10 transition-all duration-1000 transform ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
-        <div className="mb-8 text-center space-y-4">
-          <Link href="/" className="inline-block transition-transform duration-300 hover:scale-105">
-            <div className="flex flex-col items-center gap-4">
-              <div className="relative h-24 w-auto">
-                <img src="/images/polaris-logo.png" alt="ADE ENSA Tetouan" className="h-full w-auto" style={{ minWidth: '120px' }} />
-              </div>
-              <h1 className="text-3xl font-extrabold text-[#1B1464]">
-                ADE <span className="text-[#FF6B00]">ENSA Tetouan</span>
-              </h1>
+  return (
+    <div className="flex min-h-screen flex-col bg-paper">
+      <header className="flex h-16 items-center px-5 sm:px-8">
+        <Link href="/" aria-label="ADE Clubs home"><AdeLogo className="h-7" /></Link>
+      </header>
+
+      <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:items-center sm:pt-0">
+        <div className={`w-full max-w-[400px] transition-all duration-500 ${isVisible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.025em] text-graphite">Sign in to ADE Clubs</h1>
+          <p className="mt-1.5 text-[14px] text-graphite-2">Clubs book rooms here, and the student office approves them.</p>
+
+          <div className="mt-7 rounded-xl bg-white p-5 shadow-[0_0_0_1px_#E7E8ED,0_1px_2px_rgba(14,15,27,.04),0_16px_40px_-24px_rgba(14,15,27,.18)] sm:p-6">
+            <div role="tablist" aria-label="Account type" className="grid grid-cols-2 rounded-lg border border-line bg-paper p-0.5">
+              {[{ v: "club", l: "Club" }, { v: "admin", l: "Student office" }].map((t) => (
+                <button
+                  key={t.v}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === t.v}
+                  onClick={() => { setActiveTab(t.v); setError(null) }}
+                  className={`h-8 rounded-[6px] text-[13px] font-medium transition-colors ${activeTab === t.v ? "bg-white text-graphite shadow-[0_0_0_1px_#E7E8ED,0_1px_2px_rgba(14,15,27,.05)]" : "text-graphite-2 hover:text-graphite"}`}
+                >
+                  {t.l}
+                </button>
+              ))}
             </div>
-          </Link>
-          <p className="text-gray-600 dark:text-gray-400 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-200">
-            Sign in to manage your club spaces
+
+            <form onSubmit={isClub ? handleClubLogin : handleAdminLogin} className="mt-5 space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="login-email" className="text-[13px] font-medium text-graphite">{isClub ? "Club email" : "Office email"}</Label>
+                <Input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder={isClub ? "club@ensatetouan.ma" : "office@ensatetouan.ma"}
+                  value={email}
+                  onChange={(e) => (isClub ? setClubEmail(e.target.value) : setAdminEmail(e.target.value))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="login-password" className="text-[13px] font-medium text-graphite">Password</Label>
+                <Input
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => (isClub ? setClubPassword(e.target.value) : setAdminPassword(e.target.value))}
+                />
+              </div>
+              <label htmlFor="login-remember" className="flex cursor-pointer items-center gap-2 text-[13px] text-graphite-2">
+                <Checkbox id="login-remember" checked={rememberMe} onCheckedChange={(c) => setRememberMe(c === true)} />
+                Keep me signed in on this device
+              </label>
+
+              {error && (
+                <p role="alert" className="flex items-start gap-2 rounded-md bg-[#E5484D]/[0.07] px-3 py-2 text-[13px] text-[#B4282D]">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {error}
+                </p>
+              )}
+              {success && (
+                <p role="status" className="flex items-start gap-2 rounded-md bg-[#1F9D63]/[0.08] px-3 py-2 text-[13px] text-[#16794B]">
+                  <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {success}
+                </p>
+              )}
+
+              <Button type="submit" className="h-10 w-full" disabled={isLoading}>
+                {isLoading ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Signing in</>) : "Sign in"}
+              </Button>
+            </form>
+          </div>
+
+          <p className="mt-5 text-[13px] text-graphite-3">
+            {isClub ? "Your club's account comes from the student office. Ask them if you don't have one." : "Office accounts are set up by the ADE team."}
           </p>
         </div>
+      </main>
 
-        {success && (
-          <Alert className="mb-6 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/50 dark:to-emerald-900/50 text-green-800 dark:text-green-200 border-green-200/50 dark:border-green-800/50 shadow-lg shadow-green-900/5 animate-in fade-in-0 slide-in-from-top-5 duration-500">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-green-100 dark:bg-green-800/50 flex items-center justify-center">
-                <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-              </div>
-              <div>
-                <AlertTitle className="text-lg font-semibold mb-1">Welcome Back! 🎉</AlertTitle>
-                <AlertDescription className="text-green-700 dark:text-green-300">{success}</AlertDescription>
-              </div>
-            </div>
-          </Alert>
-        )}
-
-        <Card className="border-[#1B1464]/20 dark:border-[#FF6B00]/20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-xl">
-          <Tabs defaultValue="club" className="w-full" onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 bg-gray-100/50 dark:bg-gray-800/50 rounded-lg border border-[#1B1464]/20 dark:border-[#FF6B00]/20">
-              <TabsTrigger 
-                value="club"
-                className="data-[state=active]:bg-[#1B1464] data-[state=active]:text-white dark:data-[state=active]:bg-[#FF6B00] dark:data-[state=active]:text-white transition-all duration-300"
-              >
-                <Building2 className="w-4 h-4 mr-2" />
-                Club Login
-              </TabsTrigger>
-              <TabsTrigger 
-                value="admin"
-                className="data-[state=active]:bg-[#1B1464] data-[state=active]:text-white dark:data-[state=active]:bg-[#FF6B00] dark:data-[state=active]:text-white transition-all duration-300"
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Admin Login
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="club">
-              <form onSubmit={handleClubLogin}>
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold text-[#1B1464] dark:text-white">Club Login</CardTitle>
-                  <CardDescription>Enter your club credentials to access your dashboard</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="club-email">Club Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-4 h-4" />
-                      <Input
-                        id="club-email"
-                        type="email"
-                        placeholder="your.club@ensatetouan.com"
-                        value={clubEmail}
-                        onChange={(e) => setClubEmail(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="club-password">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-4 h-4" />
-                      <Input
-                        id="club-password"
-                        type="password"
-                        value={clubPassword}
-                        onChange={(e) => setClubPassword(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="club-remember"
-                      checked={rememberMe}
-                      onCheckedChange={(checked) => setRememberMe(checked === true)}
-                    />
-                    <Label
-                      htmlFor="club-remember"
-                      className="text-sm font-normal cursor-pointer"
-                    >
-                      Remember me
-                    </Label>
-                  </div>
-                </CardContent>
-                <CardFooter>
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-[#1B1464] hover:bg-[#1B1464]/90 dark:bg-[#FF6B00] dark:hover:bg-[#FF6B00]/90 text-white"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      <>
-                        <LogIn className="mr-2 h-4 w-4" />
-                        Sign In
-                      </>
-                    )}
-                  </Button>
-                </CardFooter>
-              </form>
-            </TabsContent>
-
-            <TabsContent value="admin">
-              <form onSubmit={handleAdminLogin}>
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold text-[#1B1464] dark:text-white">Admin Login</CardTitle>
-                  <CardDescription>Enter your admin credentials to access the control panel</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="admin-email">Admin Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-4 h-4" />
-                      <Input
-                        id="admin-email"
-                        type="email"
-                        placeholder="admin@ensatetouan.com"
-                        value={adminEmail}
-                        onChange={(e) => setAdminEmail(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="admin-password">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-4 h-4" />
-                      <Input
-                        id="admin-password"
-                        type="password"
-                        value={adminPassword}
-                        onChange={(e) => setAdminPassword(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="admin-remember"
-                      checked={rememberMe}
-                      onCheckedChange={(checked) => setRememberMe(checked === true)}
-                    />
-                    <Label
-                      htmlFor="admin-remember"
-                      className="text-sm font-normal cursor-pointer"
-                    >
-                      Remember me
-                    </Label>
-                  </div>
-                </CardContent>
-                <CardFooter>
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-[#1B1464] hover:bg-[#1B1464]/90 dark:bg-[#FF6B00] dark:hover:bg-[#FF6B00]/90 text-white"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      <>
-                        <LogIn className="mr-2 h-4 w-4" />
-                        Sign In
-                      </>
-                    )}
-                  </Button>
-                </CardFooter>
-              </form>
-            </TabsContent>
-          </Tabs>
-
-          {error && (
-            <Alert variant="destructive" className="mt-4">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-        </Card>
-
-        <div className="mt-8 pb-12 text-center">
-          <Link 
-            href="https://ma.linkedin.com/in/abdellah-raissouni-1419432a8" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 text-sm text-[#1B1464] hover:text-[#FF6B00] dark:text-gray-400 dark:hover:text-[#FF6B00] transition-colors"
-          >
-            <Badge variant="outline" className="border-[#FF6B00] text-[#FF6B00] px-4 py-1 text-sm group-hover:bg-[#FF6B00]/10 transition-all duration-300">
-              Made by Abdelah Raissouni
-              <Linkedin className="w-4 h-4 ml-2 opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
-            </Badge>
-          </Link>
-        </div>
-      </div>
-
-      <style jsx global>{`
-        @keyframes slowPulse {
-          0% { opacity: 0.2; }
-          50% { opacity: 0.4; }
-          100% { opacity: 0.2; }
-        }
-      `}</style>
+      <footer className="px-5 pb-6 text-[12.5px] text-graphite-3 sm:px-8">
+        Built by{" "}
+        <Link href="https://ma.linkedin.com/in/abdellah-raissouni-1419432a8" target="_blank" rel="noopener noreferrer" className="text-graphite-2 underline-offset-2 hover:text-graphite hover:underline">
+          Abdellah Raissouni
+        </Link>
+      </footer>
     </div>
   )
 }
-

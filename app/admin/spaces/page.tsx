@@ -57,8 +57,8 @@ export default function SpacesPage() {
         
         // Add "Non-specific" space if it doesn't exist
         const nonSpecificExists = data.some((space: Space) => 
-          space.name.toLowerCase() === "non-specific" || 
-          space.name.toLowerCase() === "non specific"
+          (space.name || "").toLowerCase() === "non-specific" || 
+          (space.name || "").toLowerCase() === "non specific"
         )
         
         if (!nonSpecificExists) {
@@ -102,7 +102,7 @@ export default function SpacesPage() {
   // Filter spaces based on search
   const filteredSpaces = spaces.filter(
     (space) =>
-      space.name.toLowerCase().includes(searchQuery.toLowerCase())
+      (space.name || "").toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   // Reset form state when opening/closing dialogs
@@ -406,8 +406,8 @@ export default function SpacesPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pb-8 sm:pb-12 overflow-x-hidden">
-        <div className="flex flex-col gap-4 sm:gap-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <div>
+        <div className="flex flex-col gap-5">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -415,11 +415,11 @@ export default function SpacesPage() {
             className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6"
           >
             <div>
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
-                Space Management
+              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">
+                Spaces
               </h1>
-              <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2">
-                Manage reservable spaces and locations
+              <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+                The rooms, labs and halls clubs can book, with their capacity.
               </p>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
@@ -449,7 +449,7 @@ export default function SpacesPage() {
                       setIsLoading(false);
                     }
                   }}
-                  className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                  className="rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                 >
                   <RefreshCw className="h-4 w-4" />
                   <span className="sr-only">Refresh spaces</span>
@@ -462,10 +462,10 @@ export default function SpacesPage() {
               >
                 <Button 
                   onClick={() => setShowAddSpace(true)} 
-                  className="w-full sm:w-auto gap-2 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple text-sm sm:text-base font-semibold h-11 sm:h-10 px-6 sm:px-4"
+                  className="w-full sm:w-auto gap-2 rounded-lg  "
                 >
                   <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-                  <span>Add New Space</span>
+                  <span>Add a room</span>
                 </Button>
               </motion.div>
             </div>
@@ -481,7 +481,7 @@ export default function SpacesPage() {
                 transition={{ duration: 0.3 }}
                 className="mb-4 sm:mb-6"
               >
-                <Card className="glass shadow-apple-lg border-0 rounded-3xl">
+                <Card className="border border-line bg-white rounded-xl">
                   <CardContent className="p-3 sm:p-4 flex flex-wrap items-center gap-2 sm:gap-3">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
                       <Badge variant="secondary" className="text-xs sm:text-sm glass border-0 shadow-apple">
@@ -492,7 +492,7 @@ export default function SpacesPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setSelectedSpaces(new Set())}
-                          className="h-7 sm:h-8 text-xs rounded-2xl"
+                          className="h-7 sm:h-8 text-xs rounded-lg"
                         >
                           Clear
                         </Button>
@@ -505,7 +505,7 @@ export default function SpacesPage() {
                           size="sm"
                           onClick={() => handleBulkSpaceAction('activate')}
                           disabled={isBulkActionLoading}
-                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                         >
                           {isBulkActionLoading ? (
                             <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -521,7 +521,7 @@ export default function SpacesPage() {
                           size="sm"
                           onClick={() => handleBulkSpaceAction('deactivate')}
                           disabled={isBulkActionLoading}
-                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                         >
                           {isBulkActionLoading ? (
                             <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -537,7 +537,7 @@ export default function SpacesPage() {
                           size="sm"
                           onClick={() => setShowBulkDeleteConfirm(true)}
                           disabled={isBulkActionLoading}
-                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg bg-white border border-line text-[#B4282D] hover:bg-[#FDF1F1] shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                         >
                           <Trash2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                           Delete
@@ -550,19 +550,19 @@ export default function SpacesPage() {
             )}
           </AnimatePresence>
 
-          <Card id="spaces-section" className="glass shadow-apple-lg border-0 rounded-3xl overflow-hidden">
+          <Card id="spaces-section" className="border border-line bg-white rounded-xl overflow-hidden">
             <CardHeader className="border-b border-gray-200/50 dark:border-gray-700/50 bg-gradient-to-br from-gray-50/50 to-white/50 dark:from-gray-900/50 dark:to-gray-800/50 backdrop-blur-xl p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                  <CardTitle className="text-xl sm:text-2xl font-semibold tracking-tight">Available Spaces</CardTitle>
-                  <CardDescription className="text-xs sm:text-sm mt-1">View and manage reservable spaces</CardDescription>
+                  <CardTitle className="text-[15px] font-semibold tracking-[-0.01em]">All rooms</CardTitle>
+                  <CardDescription className="text-xs sm:text-sm mt-1">Rooms clubs can book, with their capacity.</CardDescription>
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <div className="relative flex-1 sm:flex-none sm:w-64">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
                     <Input
                       placeholder="Search spaces..."
-                      className="pl-10 h-10 sm:h-11 rounded-2xl border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-apple transition-apple focus:bg-white dark:focus:bg-gray-900/90"
+                      className="pl-10 h-10 sm:h-11 rounded-lg border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-apple transition-apple focus:bg-white dark:focus:bg-gray-900/90"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -605,7 +605,7 @@ export default function SpacesPage() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -20 }}
                             transition={{ duration: 0.3, delay: index * 0.05 }}
-                            className={`md:grid md:grid-cols-6 gap-3 sm:gap-4 p-3 sm:p-4 transition-apple rounded-2xl mx-2 sm:mx-0 mb-2 sm:mb-0 ${
+                            className={`md:grid md:grid-cols-6 gap-3 sm:gap-4 p-3 sm:p-4 transition-apple rounded-lg mx-2 sm:mx-0 mb-2 sm:mb-0 ${
                               isSelected ? 'bg-blue-50/50 dark:bg-blue-950/20 ring-2 ring-blue-500/30 dark:ring-blue-400/30' : 'bg-white/50 dark:bg-gray-900/30 hover:bg-gray-50/50 dark:hover:bg-gray-900/40'
                             }`}
                           >
@@ -625,7 +625,7 @@ export default function SpacesPage() {
                                 onCheckedChange={() => toggleSpaceSelection(space.id)}
                                 onClick={(e) => e.stopPropagation()}
                               />
-                              <div className="h-12 w-12 rounded-2xl bg-gray-100 dark:bg-gray-800 overflow-hidden ring-2 ring-white/50 dark:ring-gray-800/50 flex-shrink-0">
+                              <div className="h-12 w-12 rounded-lg bg-gray-100 dark:bg-gray-800 overflow-hidden ring-2 ring-white/50 dark:ring-gray-800/50 flex-shrink-0">
                                 <img 
                                   src={space.image ? `/api/spaces/${space.id}/image` : "/placeholder.jpg"} 
                                   alt={space.name} 
@@ -643,14 +643,14 @@ export default function SpacesPage() {
                               <div className="min-w-0 flex-1">
                                 <p className="font-semibold text-base text-foreground truncate">{space.name}</p>
                                 <p className="text-xs text-muted-foreground mt-0.5">
-                                  {new Date(space.created_at).toLocaleDateString()}
+                                  {new Date(space.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                                 </p>
                               </div>
                             </div>
                             
                             {/* Desktop: Space info in columns 2-3 */}
                             <div className="hidden md:flex col-span-2 items-center gap-3">
-                              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-gray-100 dark:bg-gray-800 overflow-hidden ring-2 ring-white/50 dark:ring-gray-800/50">
+                              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-gray-100 dark:bg-gray-800 overflow-hidden ring-2 ring-white/50 dark:ring-gray-800/50">
                                 <img 
                                   src={space.image ? `/api/spaces/${space.id}/image` : "/placeholder.jpg"} 
                                   alt={space.name} 
@@ -668,7 +668,7 @@ export default function SpacesPage() {
                               <div className="min-w-0 flex-1">
                                 <p className="font-medium text-sm sm:text-base text-foreground truncate">{space.name}</p>
                                 <p className="text-xs sm:text-sm text-muted-foreground">
-                                  {new Date(space.created_at).toLocaleDateString()}
+                                  {new Date(space.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                                 </p>
                               </div>
                             </div>
@@ -698,13 +698,13 @@ export default function SpacesPage() {
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                                    <Button variant="ghost" size="icon" className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple h-9 w-9">
+                                    <Button variant="ghost" size="icon" className="rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple h-9 w-9">
                                       <MoreHorizontal className="h-4 w-4" />
                                       <span className="sr-only">Open menu</span>
                                     </Button>
                                   </motion.div>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 glass-strong border-0 shadow-apple-lg rounded-2xl">
+                                <DropdownMenuContent align="end" className="w-48 border border-line bg-white shadow-apple-lg rounded-lg">
                                   <DropdownMenuItem
                                     onClick={() => {
                                       setSelectedSpace(space)
@@ -721,7 +721,7 @@ export default function SpacesPage() {
                                       setSelectedSpace(space)
                                       setShowDeleteConfirm(true)
                                     }}
-                                    disabled={space.name.toLowerCase() === "non-specific"}
+                                    disabled={(space.name || "").toLowerCase() === "non-specific"}
                                   >
                                     <Trash2 className="h-4 w-4" />
                                     Delete Space
@@ -762,13 +762,13 @@ export default function SpacesPage() {
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                                    <Button variant="ghost" size="icon" className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple">
+                                    <Button variant="ghost" size="icon" className="rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple">
                                       <MoreHorizontal className="h-4 w-4" />
                                       <span className="sr-only">Open menu</span>
                                     </Button>
                                   </motion.div>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 glass-strong border-0 shadow-apple-lg rounded-2xl">
+                                <DropdownMenuContent align="end" className="w-48 border border-line bg-white shadow-apple-lg rounded-lg">
                                   <DropdownMenuItem
                                     onClick={() => {
                                       setSelectedSpace(space)
@@ -785,7 +785,7 @@ export default function SpacesPage() {
                                       setSelectedSpace(space)
                                       setShowDeleteConfirm(true)
                                     }}
-                                    disabled={space.name.toLowerCase() === "non-specific"}
+                                    disabled={(space.name || "").toLowerCase() === "non-specific"}
                                   >
                                     <Trash2 className="h-4 w-4" />
                                     Delete Space
@@ -825,7 +825,7 @@ export default function SpacesPage() {
               setSelectedSpace(null)
             }
           }}>
-            <DialogContent className="max-w-md max-h-[90vh] p-0 glass-strong border-0 rounded-3xl shadow-apple-lg flex flex-col overflow-hidden">
+            <DialogContent className="max-w-md max-h-[90vh] p-0 border border-line bg-white rounded-xl shadow-apple-lg flex flex-col overflow-hidden">
               <form onSubmit={handleAddSpace} className="flex flex-col h-full max-h-[90vh] overflow-hidden">
                 <DialogHeader className="relative bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 backdrop-blur-xl p-5 sm:p-6 border-b border-gray-200/50 dark:border-gray-700/50 flex-shrink-0">
                   <DialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-xl sm:text-2xl">
@@ -847,7 +847,7 @@ export default function SpacesPage() {
                         name="space-name"
                         defaultValue={selectedSpace?.name} 
                         placeholder="Enter space name"
-                        className="rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                        className="rounded-lg glass border-0 shadow-apple h-10 sm:h-11"
                         required 
                       />
                     </div>
@@ -861,7 +861,7 @@ export default function SpacesPage() {
                         min="0"
                         defaultValue={selectedSpace?.capacity || 0}
                         placeholder="Maximum number of people"
-                        className="rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                        className="rounded-lg glass border-0 shadow-apple h-10 sm:h-11"
                         required
                       />
                     </div>
@@ -884,7 +884,7 @@ export default function SpacesPage() {
                           value={newFeature}
                           onChange={(e) => setNewFeature(e.target.value)}
                           placeholder="Add a feature"
-                          className="rounded-2xl glass border-0 shadow-apple h-10 sm:h-11 flex-1"
+                          className="rounded-lg glass border-0 shadow-apple h-10 sm:h-11 flex-1"
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault()
@@ -897,7 +897,7 @@ export default function SpacesPage() {
                             type="button" 
                             variant="outline" 
                             onClick={addFeature}
-                            className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                            className="rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                           >
                             Add
                           </Button>
@@ -908,7 +908,7 @@ export default function SpacesPage() {
                     <div className="grid gap-2">
                       <Label htmlFor="space-image" className="text-xs sm:text-sm">Space Image</Label>
                       <div className="flex items-center gap-4">
-                        <div className="h-24 w-24 rounded-2xl border-0 overflow-hidden bg-gray-100 dark:bg-gray-800 ring-2 ring-white/50 dark:ring-gray-800/50 shadow-apple flex-shrink-0">
+                        <div className="h-24 w-24 rounded-lg border-0 overflow-hidden bg-gray-100 dark:bg-gray-800 ring-2 ring-white/50 dark:ring-gray-800/50 shadow-apple flex-shrink-0">
                           {spaceImage ? (
                             <img
                               key={`preview-${spaceImage.name}-${spaceImage.lastModified}`}
@@ -949,7 +949,7 @@ export default function SpacesPage() {
                             id="space-image-upload"
                             type="file"
                             accept="image/*"
-                            className="rounded-2xl glass border-0 shadow-apple"
+                            className="rounded-lg glass border-0 shadow-apple"
                             onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (file) {
@@ -1037,7 +1037,7 @@ export default function SpacesPage() {
                         setSelectedSpace(null)
                         setShowAddSpace(false)
                       }}
-                      className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                      className="rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
                     >
                       Cancel
                     </Button>
@@ -1045,7 +1045,7 @@ export default function SpacesPage() {
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                     <Button 
                       type="submit"
-                      className="rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                      className="rounded-lg "
                     >
                       {selectedSpace ? "Save Changes" : "Create Space"}
                     </Button>
@@ -1057,7 +1057,7 @@ export default function SpacesPage() {
 
           {/* Delete Confirmation Dialog */}
           <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-            <AlertDialogContent className="glass-strong border-0 rounded-3xl shadow-apple-lg">
+            <AlertDialogContent className="border border-line bg-white rounded-xl shadow-apple-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-base sm:text-lg">
                   Are you sure?
@@ -1070,13 +1070,13 @@ export default function SpacesPage() {
               <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                 <AlertDialogCancel 
                   onClick={() => setSelectedSpace(null)}
-                  className="rounded-2xl glass border-0 shadow-apple mt-0"
+                  className="rounded-lg glass border-0 shadow-apple mt-0"
                 >
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction 
                   onClick={handleDeleteSpace} 
-                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-2xl shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-lg shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                 >
                   Delete
                 </AlertDialogAction>
@@ -1086,7 +1086,7 @@ export default function SpacesPage() {
 
           {/* Bulk Delete Confirmation Dialog */}
           <AlertDialog open={showBulkDeleteConfirm} onOpenChange={setShowBulkDeleteConfirm}>
-            <AlertDialogContent className="glass-strong border-0 rounded-3xl shadow-apple-lg">
+            <AlertDialogContent className="border border-line bg-white rounded-xl shadow-apple-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-base sm:text-lg">
                   Delete {selectedSpaces.size} Space(s)?
@@ -1099,14 +1099,14 @@ export default function SpacesPage() {
               <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                 <AlertDialogCancel 
                   disabled={isBulkActionLoading}
-                  className="rounded-2xl glass border-0 shadow-apple mt-0"
+                  className="rounded-lg glass border-0 shadow-apple mt-0"
                 >
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => handleBulkSpaceAction('delete')}
                   disabled={isBulkActionLoading}
-                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-2xl shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-lg shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                 >
                   {isBulkActionLoading ? (
                     <>
@@ -1139,7 +1139,7 @@ export default function SpacesPage() {
                     spacesSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }
                 }}
-                className="h-14 w-14 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple-lg hover:shadow-apple-lg border-0 transition-apple flex items-center justify-center"
+                className="h-14 w-14 rounded-full bg-[#1B1464] text-white shadow-lg flex items-center justify-center"
                 size="icon"
               >
                 <ChevronDown className="h-6 w-6" />

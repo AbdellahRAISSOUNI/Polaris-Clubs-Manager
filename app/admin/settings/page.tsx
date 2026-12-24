@@ -277,14 +277,14 @@ export default function SettingsPage() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col gap-6 p-6">
+      <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Account Settings</h1>
-          <p className="text-muted-foreground">Manage your account credentials</p>
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Settings</h1>
+          <p className="mt-1 max-w-xl text-[14px] text-graphite-2">Your sign-in details for the student office account.</p>
         </div>
 
         {/* Debug button - only visible in development */}
-        {process.env.NODE_ENV === 'development' && (
+        {process.env.NEXT_PUBLIC_SHOW_DEBUG === '1' && (
           <Card className="bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 mb-4">
             <CardHeader>
               <CardTitle className="text-sm">Debug Tools</CardTitle>

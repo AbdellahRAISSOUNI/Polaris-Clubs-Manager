@@ -446,9 +446,9 @@ export default function AnalyticsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#1B1464] dark:text-white">Analytics Dashboard</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Monitor club activities, space utilization, and reservation patterns
+            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Analytics</h1>
+            <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+              How rooms are used, which clubs book most, and when campus is busiest.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -493,17 +493,16 @@ export default function AnalyticsPage() {
         )}
 
         {/* Overview Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="bg-white dark:bg-gray-950">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Reservations</CardTitle>
-              <Activity className="h-4 w-4 text-[#FF6B00]" />
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
+          <Card className="rounded-none border-0">
+            <CardHeader className="px-4 pb-1 pt-3.5 sm:px-5">
+              <CardTitle className="text-[12.5px] font-normal text-graphite-2">Bookings</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-3.5 sm:px-5">
               {isLoading ? (
                 <div className="animate-pulse h-7 w-16 bg-gray-200 dark:bg-gray-800 rounded" />
               ) : (
-                <div className="text-2xl font-bold">{analyticsData?.overview.totalReservations || 0}</div>
+                <div className="text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-graphite">{analyticsData?.overview.totalReservations || 0}</div>
               )}
               <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {timeRange === 'last7days' ? 'Past 7 days' : 
@@ -513,16 +512,15 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-gray-950">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Active Clubs</CardTitle>
-              <Users className="h-4 w-4 text-[#FF6B00]" />
+          <Card className="rounded-none border-0">
+            <CardHeader className="px-4 pb-1 pt-3.5 sm:px-5">
+              <CardTitle className="text-[12.5px] font-normal text-graphite-2">Active clubs</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-3.5 sm:px-5">
               {isLoading ? (
                 <div className="animate-pulse h-7 w-16 bg-gray-200 dark:bg-gray-800 rounded" />
               ) : (
-                <div className="text-2xl font-bold">{analyticsData?.overview.activeClubs || 0}</div>
+                <div className="text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-graphite">{analyticsData?.overview.activeClubs || 0}</div>
               )}
               <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 Currently active
@@ -530,17 +528,16 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-gray-950">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Utilization Rate</CardTitle>
-              <TrendingUp className="h-4 w-4 text-[#FF6B00]" />
+          <Card className="rounded-none border-0">
+            <CardHeader className="px-4 pb-1 pt-3.5 sm:px-5">
+              <CardTitle className="text-[12.5px] font-normal text-graphite-2">Rooms in use</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-3.5 sm:px-5">
               {isLoading ? (
                 <div className="animate-pulse h-7 w-16 bg-gray-200 dark:bg-gray-800 rounded" />
               ) : (
                 <>
-                  <div className="text-2xl font-bold">{analyticsData?.overview.utilizationRate || 0}%</div>
+                  <div className="text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-graphite">{analyticsData?.overview.utilizationRate || 0}%</div>
                   <Progress 
                     value={analyticsData?.overview.utilizationRate || 0} 
                     className="h-1 mt-2"
@@ -550,17 +547,16 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-gray-950">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Approval Rate</CardTitle>
-              <CheckCircle2 className="h-4 w-4 text-[#FF6B00]" />
+          <Card className="rounded-none border-0">
+            <CardHeader className="px-4 pb-1 pt-3.5 sm:px-5">
+              <CardTitle className="text-[12.5px] font-normal text-graphite-2">Approved</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-3.5 sm:px-5">
               {isLoading ? (
                 <div className="animate-pulse h-7 w-16 bg-gray-200 dark:bg-gray-800 rounded" />
               ) : (
                 <>
-                  <div className="text-2xl font-bold">{analyticsData?.overview.approvalRate || 0}%</div>
+                  <div className="text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-graphite">{analyticsData?.overview.approvalRate || 0}%</div>
                   <Progress 
                     value={analyticsData?.overview.approvalRate || 0} 
                     className="h-1 mt-2"
@@ -576,7 +572,7 @@ export default function AnalyticsPage() {
           {/* Monthly Trend */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Monthly Reservation Trends</CardTitle>
+              <CardTitle>Bookings by month</CardTitle>
               <CardDescription>Reservation patterns over the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
@@ -626,7 +622,7 @@ export default function AnalyticsPage() {
           {/* Daily Activity */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Daily Activity</CardTitle>
+              <CardTitle>This week</CardTitle>
               <CardDescription>Reservation count for the past 7 days</CardDescription>
             </CardHeader>
             <CardContent>
@@ -650,7 +646,7 @@ export default function AnalyticsPage() {
           {/* Status Distribution */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Status Distribution</CardTitle>
+              <CardTitle>Where requests stand</CardTitle>
               <CardDescription>Overall reservation status breakdown</CardDescription>
             </CardHeader>
             <CardContent>
@@ -685,7 +681,7 @@ export default function AnalyticsPage() {
           {/* Additional Stats */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Quick Stats</CardTitle>
+              <CardTitle>At a glance</CardTitle>
               <CardDescription>Key performance indicators</CardDescription>
             </CardHeader>
             <CardContent>
@@ -751,7 +747,7 @@ export default function AnalyticsPage() {
           {/* Reservation Status */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Reservation Status</CardTitle>
+              <CardTitle>Reservation Status</CardTitle>
               <CardDescription>Current reservation distribution</CardDescription>
             </CardHeader>
             <CardContent>
@@ -765,21 +761,21 @@ export default function AnalyticsPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full bg-yellow-500" />
+                      <div className="h-3 w-3 rounded-full bg-[#F29D0C]" />
                       <span>Pending</span>
                     </div>
                     <span className="font-semibold">{analyticsData?.reservations.pending || 0}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full bg-green-500" />
+                      <div className="h-3 w-3 rounded-full bg-[#1F9D63]" />
                       <span>Approved</span>
                     </div>
                     <span className="font-semibold">{analyticsData?.reservations.approved || 0}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full bg-red-500" />
+                      <div className="h-3 w-3 rounded-full bg-[#E5484D]" />
                       <span>Rejected</span>
                     </div>
                     <span className="font-semibold">{analyticsData?.reservations.rejected || 0}</span>
@@ -792,7 +788,7 @@ export default function AnalyticsPage() {
           {/* Most Active Clubs */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Most Active Clubs</CardTitle>
+              <CardTitle>Most Active Clubs</CardTitle>
               <CardDescription>Top clubs by reservation count</CardDescription>
             </CardHeader>
             <CardContent>
@@ -832,7 +828,7 @@ export default function AnalyticsPage() {
           {/* Space Utilization */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Space Utilization</CardTitle>
+              <CardTitle>Space Utilization</CardTitle>
               <CardDescription>Usage statistics for each space</CardDescription>
             </CardHeader>
             <CardContent>
@@ -861,7 +857,7 @@ export default function AnalyticsPage() {
           {/* Peak Hours */}
           <Card className="bg-white dark:bg-gray-950">
             <CardHeader>
-              <CardTitle className="text-lg">Peak Hours</CardTitle>
+              <CardTitle>Peak Hours</CardTitle>
               <CardDescription>Most popular reservation times</CardDescription>
             </CardHeader>
             <CardContent>

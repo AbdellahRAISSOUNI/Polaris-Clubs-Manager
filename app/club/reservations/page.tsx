@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Calendar, Clock, MapPin, Users, Building, CheckCircle2, Clock3, AlertCircle, X, Home, Settings, Loader2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { StatusPill } from "@/components/ade/brand"
 import { format, formatDistance } from "date-fns"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
@@ -163,21 +164,21 @@ function ReservationsContent() {
     switch (status.toLowerCase()) {
       case "approved":
         return {
-          color: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-300 dark:border-green-700',
+          color: 'bg-white border-line text-[#127A4E]',
           icon: <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />,
           label: 'Approved',
           description: 'This reservation has been approved.'
         }
       case "pending":
         return {
-          color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700',
+          color: 'bg-white border-line text-[#9A5B00]',
           icon: <Clock3 className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />,
           label: 'Pending',
           description: 'This reservation is awaiting approval.'
         }
       case "rejected":
         return {
-          color: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700',
+          color: 'bg-white border-line text-[#B4282D]',
           icon: <X className="h-5 w-5 text-red-600 dark:text-red-400" />,
           label: 'Rejected',
           description: 'This reservation has been rejected.'
@@ -199,12 +200,12 @@ function ReservationsContent() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">My Reservations</h1>
-          <p className="text-muted-foreground">
-            Manage your club's space reservations
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Your bookings</h1>
+          <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+            Every room your club has asked for, and where each request stands.
           </p>
         </div>
 
@@ -234,7 +235,7 @@ function ReservationsContent() {
           </Button>
           <Link href="/club/dashboard">
             <Button>
-              New Reservation
+              Book a room
             </Button>
           </Link>
         </div>
@@ -257,7 +258,7 @@ function ReservationsContent() {
             <p className="text-muted-foreground">No reservations found</p>
             <Link href="/club/dashboard">
               <Button size="sm">
-                Create New Reservation
+                Book a room
               </Button>
             </Link>
           </div>
@@ -290,9 +291,7 @@ function ReservationsContent() {
                         </TableCell>
                         <TableCell>{getDuration(reservation.start_time, reservation.end_time)}</TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={statusInfo.color}>
-                            {statusInfo.label}
-                          </Badge>
+                          <StatusPill status={reservation.status} />
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
@@ -335,9 +334,7 @@ function ReservationsContent() {
                         <h3 className="font-medium">{reservation.title}</h3>
                         <div className="text-sm text-muted-foreground">{reservation.space_name}</div>
                       </div>
-                      <Badge variant="outline" className={statusInfo.color}>
-                        {statusInfo.label}
-                      </Badge>
+                      <StatusPill status={reservation.status} />
                     </div>
                     <div className="space-y-2 text-sm text-muted-foreground">
                       <div className="flex items-center gap-2">

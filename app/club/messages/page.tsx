@@ -39,7 +39,7 @@ export default function ClubMessagesPage() {
   }
 
   return (
-    <div className="fixed inset-0 top-16 lg:top-0 lg:left-64 overflow-hidden">
+    <div className="h-[calc(100dvh-136px)] overflow-hidden lg:h-[calc(100vh-16px)] lg:rounded-[10px]">
       <MessagingProvider userId={clubId} userType="club">
         <MessagingUI userId={clubId} userType="club" />
       </MessagingProvider>

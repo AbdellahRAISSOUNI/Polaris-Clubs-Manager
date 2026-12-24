@@ -54,7 +54,7 @@ export default function ContactPage() {
   const { theme } = useTheme()
   
   return (
-    <div className="p-6 pt-2">
+    <div>
       <div className="w-full max-w-5xl mx-auto">
         {/* Page Title and Subtitle */}
         <motion.div 
@@ -63,11 +63,9 @@ export default function ContactPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h1 className="text-3xl font-bold tracking-tight mb-2">
-            <span className="border-b-2 border-primary pb-1">Contact Us</span>
-          </h1>
-          <p className="text-sm text-muted-foreground max-w-lg mx-auto">
-            Reach out to the team behind Ade Clubs Manager
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Club contacts</h1>
+          <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+            The people behind ADE Clubs, if something needs fixing.
           </p>
         </motion.div>
 

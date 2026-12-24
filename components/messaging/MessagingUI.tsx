@@ -1019,7 +1019,7 @@ export function MessagingUI({ userId, userType }: MessagingUIProps) {
                   onClick={() => setShowNewConversation(true)}
                 >
                   <UserPlus className="h-5 w-5" />
-                  New Conversation
+                  New conversation
                 </Button>
               </TabsContent>
               <TabsContent value="broadcast">
@@ -1040,7 +1040,7 @@ export function MessagingUI({ userId, userType }: MessagingUIProps) {
               onClick={() => setShowNewConversation(true)}
             >
               <UserPlus className="h-5 w-5" />
-              New Conversation
+              New conversation
             </Button>
           )}
         </div>

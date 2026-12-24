@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
+import { ClubMark } from "@/components/ade/brand"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Dialog,
@@ -465,8 +466,8 @@ export default function ClubsPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pb-8 sm:pb-12 overflow-x-hidden">
-        <div className="flex flex-col gap-4 sm:gap-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <div>
+        <div className="flex flex-col gap-5">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -474,11 +475,11 @@ export default function ClubsPage() {
             className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6"
           >
             <div>
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
-                Club Management
+              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">
+                Clubs
               </h1>
-              <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2">
-                Manage club accounts and access
+              <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+                The clubs that can book rooms, and their sign-in details.
               </p>
             </div>
             <motion.div 
@@ -488,95 +489,28 @@ export default function ClubsPage() {
             >
               <Button 
                 onClick={() => setShowAddClub(true)} 
-                className="w-full sm:w-auto gap-2 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple text-sm sm:text-base font-semibold h-11 sm:h-10 px-6 sm:px-4"
+                className="w-full sm:w-auto gap-2 rounded-lg  "
               >
                 <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>Add New Club</span>
+                <span>Add a club</span>
               </Button>
             </motion.div>
           </motion.div>
 
           {/* Stats Overview */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-            >
-              <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-                <CardContent className="p-5 sm:p-6">
-                  <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <h3 className="text-sm font-medium">Total Clubs</h3>
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <div className="text-2xl font-bold">{clubs.length}</div>
-                    <p className="text-xs text-muted-foreground">registered clubs</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.2 }}
-            >
-              <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-                <CardContent className="p-5 sm:p-6">
-                  <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <h3 className="text-sm font-medium">Active Clubs</h3>
-                    <CheckCircle className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <div className="text-2xl font-bold">{clubs.filter(club => club.status === 'active').length}</div>
-                    <p className="text-xs text-muted-foreground">currently active</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.3 }}
-            >
-              <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-                <CardContent className="p-5 sm:p-6">
-                  <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <h3 className="text-sm font-medium">Total Members</h3>
-                    <UserPlus className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <div className="text-2xl font-bold">{clubs.reduce((acc, club) => acc + (club.members || 0), 0)}</div>
-                    <p className="text-xs text-muted-foreground">across all clubs</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.4 }}
-            >
-              <Card className="liquid-glass shadow-apple border-0 rounded-3xl hover-lift overflow-hidden">
-                <CardContent className="p-5 sm:p-6">
-                  <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <h3 className="text-sm font-medium">New This Month</h3>
-                    <CalendarPlus className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <div className="text-2xl font-bold">
-                      {clubs.filter(club => {
-                        const createdDate = new Date(club.created_at);
-                        const now = new Date();
-                        return createdDate.getMonth() === now.getMonth() && createdDate.getFullYear() === now.getFullYear();
-                      }).length}
-                    </div>
-                    <p className="text-xs text-muted-foreground">clubs added</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
+            {[
+              { l: "Clubs", v: clubs.length },
+              { l: "Active", v: clubs.filter(club => club.status === 'active').length },
+              { l: "Members", v: clubs.reduce((acc, club) => acc + (club.members || 0), 0) },
+              { l: "Added this month", v: clubs.filter(club => { const d = new Date(club.created_at); const n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear() }).length },
+            ].map((x) => (
+              <div key={x.l} className="bg-white px-4 py-3.5 sm:px-5">
+                <dt className="text-[12.5px] text-graphite-2">{x.l}</dt>
+                <dd className="mt-0.5 text-[22px] font-semibold tabular-nums tracking-[-0.02em] text-graphite">{x.v}</dd>
+              </div>
+            ))}
+          </dl>
 
           {/* Bulk Actions Toolbar */}
           <AnimatePresence>
@@ -588,10 +522,10 @@ export default function ClubsPage() {
                 transition={{ duration: 0.3 }}
                 className="mb-4 sm:mb-6"
               >
-                <Card className="glass shadow-apple-lg border-0 rounded-3xl">
+                <Card className="border border-line bg-white rounded-xl">
                   <CardContent className="p-3 sm:p-4 flex flex-wrap items-center gap-2 sm:gap-3">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <Badge variant="secondary" className="text-xs sm:text-sm glass border-0 shadow-apple">
+                      <Badge variant="secondary" className="text-xs sm:text-sm ">
                         {selectedClubs.size} selected
                       </Badge>
                       <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -599,7 +533,7 @@ export default function ClubsPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setSelectedClubs(new Set())}
-                          className="h-7 sm:h-8 text-xs rounded-2xl"
+                          className="h-7 sm:h-8 text-xs rounded-lg"
                         >
                           Clear
                         </Button>
@@ -612,7 +546,7 @@ export default function ClubsPage() {
                           size="sm"
                           onClick={() => handleBulkClubAction('activate')}
                           disabled={isBulkActionLoading}
-                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg  hover:shadow-apple-lg transition-apple"
                         >
                           {isBulkActionLoading ? (
                             <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -628,7 +562,7 @@ export default function ClubsPage() {
                           size="sm"
                           onClick={() => handleBulkClubAction('deactivate')}
                           disabled={isBulkActionLoading}
-                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg  hover:shadow-apple-lg transition-apple"
                         >
                           {isBulkActionLoading ? (
                             <div className="h-3 w-3 sm:h-4 sm:w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1 sm:mr-2" />
@@ -644,7 +578,7 @@ export default function ClubsPage() {
                           size="sm"
                           onClick={() => setShowBulkDeleteConfirm(true)}
                           disabled={isBulkActionLoading}
-                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-2xl bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                          className="h-8 sm:h-9 text-xs sm:text-sm rounded-lg bg-white border border-line text-[#B4282D] hover:bg-[#FDF1F1] shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                         >
                           <Trash2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                           Delete
@@ -657,11 +591,11 @@ export default function ClubsPage() {
             )}
           </AnimatePresence>
 
-          <Card id="clubs-section" className="glass shadow-apple-lg border-0 rounded-3xl overflow-hidden">
+          <Card id="clubs-section" className="border border-line bg-white rounded-xl overflow-hidden">
             <CardHeader className="border-b border-gray-200/50 dark:border-gray-700/50 bg-gradient-to-br from-gray-50/50 to-white/50 dark:from-gray-900/50 dark:to-gray-800/50 backdrop-blur-xl p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                  <CardTitle className="text-xl sm:text-2xl font-semibold tracking-tight">Registered Clubs</CardTitle>
+                  <CardTitle>All clubs</CardTitle>
                   <CardDescription className="text-xs sm:text-sm mt-1">View and manage club accounts</CardDescription>
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -669,7 +603,7 @@ export default function ClubsPage() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
                     <Input
                       placeholder="Search clubs..."
-                      className="pl-10 h-10 sm:h-11 rounded-2xl border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-apple transition-apple focus:bg-white dark:focus:bg-gray-900/90"
+                      className="pl-10 h-10 sm:h-11 rounded-lg border-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-apple transition-apple focus:bg-white dark:focus:bg-gray-900/90"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -713,7 +647,7 @@ export default function ClubsPage() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -20 }}
                             transition={{ duration: 0.3, delay: index * 0.05 }}
-                            className={`md:grid md:grid-cols-7 gap-3 sm:gap-4 p-3 sm:p-4 transition-apple rounded-2xl mx-2 sm:mx-0 mb-2 sm:mb-0 ${
+                            className={`md:grid md:grid-cols-7 gap-3 sm:gap-4 p-3 sm:p-4 transition-apple rounded-lg mx-2 sm:mx-0 mb-2 sm:mb-0 ${
                               isSelected ? 'bg-blue-50/50 dark:bg-blue-950/20 ring-2 ring-blue-500/30 dark:ring-blue-400/30' : 'bg-white/50 dark:bg-gray-900/30 hover:bg-gray-50/50 dark:hover:bg-gray-900/40'
                             }`}
                           >
@@ -733,12 +667,7 @@ export default function ClubsPage() {
                                 onCheckedChange={() => toggleClubSelection(club.id)}
                                 onClick={(e) => e.stopPropagation()}
                               />
-                              <Avatar className="h-12 w-12 ring-2 ring-white/50 dark:ring-gray-800/50 flex-shrink-0">
-                                <AvatarImage src={`/api/clubs/${club.id}/image`} alt={club.name} />
-                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-500 text-white">
-                                  {club.name.substring(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
+                              <ClubMark id={club.id} name={club.name} size={40} />
                               <div className="min-w-0 flex-1">
                                 <p className="font-semibold text-base text-foreground truncate">{club.name}</p>
                                 <p className="text-xs text-muted-foreground flex items-center gap-1 truncate mt-0.5">
@@ -750,12 +679,7 @@ export default function ClubsPage() {
                             
                             {/* Desktop: Club info in columns 2-3 */}
                             <div className="hidden md:flex col-span-2 items-center gap-3">
-                              <Avatar className="h-10 w-10 sm:h-12 sm:w-12 ring-2 ring-white/50 dark:ring-gray-800/50">
-                                <AvatarImage src={`/api/clubs/${club.id}/image`} alt={club.name} />
-                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-500 text-white">
-                                  {club.name.substring(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
+                              <ClubMark id={club.id} name={club.name} size={36} />
                               <div className="min-w-0 flex-1">
                                 <p className="font-medium text-sm sm:text-base text-foreground truncate">{club.name}</p>
                                 <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1 truncate">
@@ -769,15 +693,9 @@ export default function ClubsPage() {
                             <div className="md:hidden flex items-center justify-between mb-2">
                               <div>
                                 {club.status === "active" ? (
-                                  <Badge variant="default" className="glass border-0 shadow-apple flex w-fit items-center gap-1 bg-green-500/15 text-green-600 dark:text-green-400">
-                                    <CheckCircle className="h-3 w-3" />
-                                    Active
-                                  </Badge>
+                                  <span className="inline-flex w-fit items-center gap-1.5 text-[13px] text-graphite"><span className="h-1.5 w-1.5 rounded-full bg-[#1F9D61]" />Active</span>
                                 ) : (
-                                  <Badge variant="secondary" className="glass border-0 shadow-apple flex w-fit items-center gap-1 bg-gray-500/15 text-gray-600 dark:text-gray-400">
-                                    <XCircle className="h-3 w-3" />
-                                    Inactive
-                                  </Badge>
+                                  <span className="inline-flex w-fit items-center gap-1.5 text-[13px] text-graphite-3"><span className="h-1.5 w-1.5 rounded-full bg-[#B8BAC6]" />Inactive</span>
                                 )}
                               </div>
                               <div className="text-xs text-muted-foreground flex items-center gap-1">
@@ -796,13 +714,13 @@ export default function ClubsPage() {
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                                    <Button variant="ghost" size="icon" className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple h-9 w-9">
+                                    <Button variant="ghost" size="icon" className="rounded-lg  hover:shadow-apple-lg transition-apple h-9 w-9">
                                       <MoreHorizontal className="h-4 w-4" />
                                       <span className="sr-only">Open menu</span>
                                     </Button>
                                   </motion.div>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 glass-strong border-0 shadow-apple-lg rounded-2xl">
+                                <DropdownMenuContent align="end" className="w-48 border border-line bg-white shadow-apple-lg rounded-lg">
                                   <DropdownMenuItem
                                     onClick={() => {
                                       setSelectedClub(club)
@@ -842,15 +760,9 @@ export default function ClubsPage() {
                             {/* Desktop: Status column */}
                             <div className="hidden md:block">
                               {club.status === "active" ? (
-                                <Badge variant="default" className="glass border-0 shadow-apple flex w-fit items-center gap-1 bg-green-500/15 text-green-600 dark:text-green-400">
-                                  <CheckCircle className="h-3 w-3" />
-                                  Active
-                                </Badge>
+                                <span className="inline-flex w-fit items-center gap-1.5 text-[13px] text-graphite"><span className="h-1.5 w-1.5 rounded-full bg-[#1F9D61]" />Active</span>
                               ) : (
-                                <Badge variant="secondary" className="glass border-0 shadow-apple flex w-fit items-center gap-1 bg-gray-500/15 text-gray-600 dark:text-gray-400">
-                                  <XCircle className="h-3 w-3" />
-                                  Inactive
-                                </Badge>
+                                <span className="inline-flex w-fit items-center gap-1.5 text-[13px] text-graphite-3"><span className="h-1.5 w-1.5 rounded-full bg-[#B8BAC6]" />Inactive</span>
                               )}
                             </div>
                             
@@ -876,13 +788,13 @@ export default function ClubsPage() {
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                                    <Button variant="ghost" size="icon" className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple">
+                                    <Button variant="ghost" size="icon" className="rounded-lg  hover:shadow-apple-lg transition-apple">
                                       <MoreHorizontal className="h-4 w-4" />
                                       <span className="sr-only">Open menu</span>
                                     </Button>
                                   </motion.div>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48 glass-strong border-0 shadow-apple-lg rounded-2xl">
+                                <DropdownMenuContent align="end" className="w-48 border border-line bg-white shadow-apple-lg rounded-lg">
                                   <DropdownMenuItem
                                     onClick={() => {
                                       setSelectedClub(club)
@@ -950,7 +862,7 @@ export default function ClubsPage() {
               setSelectedClub(null)
             }
           }}>
-            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0 glass-strong border-0 rounded-3xl shadow-apple-lg">
+            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0 border border-line bg-white rounded-xl shadow-apple-lg">
               <form onSubmit={handleAddClub}>
                 <DialogHeader className="relative bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 backdrop-blur-xl p-5 sm:p-6 border-b border-gray-200/50 dark:border-gray-700/50">
                   <DialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-xl sm:text-2xl">
@@ -972,7 +884,7 @@ export default function ClubsPage() {
                         name="club-name"
                         defaultValue={selectedClub?.name} 
                         placeholder="Enter club name"
-                        className="rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                        className="rounded-lg  h-10 sm:h-11"
                         required 
                       />
                     </div>
@@ -985,7 +897,7 @@ export default function ClubsPage() {
                         defaultValue={selectedClub?.description}
                         placeholder="Brief description of the club"
                         rows={3}
-                        className="rounded-2xl glass border-0 shadow-apple resize-none"
+                        className="rounded-lg  resize-none"
                       />
                     </div>
 
@@ -998,7 +910,7 @@ export default function ClubsPage() {
                           name="club-email"
                           type="email"
                           defaultValue={selectedClub?.email}
-                          className="pl-10 rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                          className="pl-10 rounded-lg  h-10 sm:h-11"
                           placeholder="club@example.com"
                           required
                         />
@@ -1013,7 +925,7 @@ export default function ClubsPage() {
                           <Input
                             id="club-password"
                             type="password"
-                            className="pl-10 rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                            className="pl-10 rounded-lg  h-10 sm:h-11"
                             placeholder="Set password"
                             value={clubPassword}
                             onChange={(e) => setClubPassword(e.target.value)}
@@ -1031,7 +943,7 @@ export default function ClubsPage() {
                           <Input
                             id="confirm-password"
                             type="password"
-                            className="pl-10 rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                            className="pl-10 rounded-lg  h-10 sm:h-11"
                             placeholder="Confirm password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -1048,7 +960,7 @@ export default function ClubsPage() {
                         type="file" 
                         accept="image/*"
                         onChange={handleLogoChange}
-                        className="rounded-2xl glass border-0 shadow-apple"
+                        className="rounded-lg "
                       />
                       {selectedClub?.logo && !clubLogo && (
                         <div className="mt-2 flex items-center gap-2">
@@ -1068,7 +980,7 @@ export default function ClubsPage() {
                       <select 
                         id="club-status" 
                         name="club-status"
-                        className="flex h-10 sm:h-11 w-full rounded-2xl glass border-0 shadow-apple px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl"
+                        className="flex h-10 sm:h-11 w-full rounded-lg  px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl"
                         defaultValue={selectedClub?.status || "active"}
                       >
                         <option value="active">Active</option>
@@ -1085,7 +997,7 @@ export default function ClubsPage() {
                         min="0"
                         defaultValue={selectedClub?.members || 0} 
                         placeholder="Enter number of members"
-                        className="rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                        className="rounded-lg  h-10 sm:h-11"
                       />
                       <p className="text-xs text-muted-foreground">Specify the total number of members in this club</p>
                     </div>
@@ -1101,7 +1013,7 @@ export default function ClubsPage() {
                         setSelectedClub(null)
                         setShowAddClub(false)
                       }}
-                      className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                      className="rounded-lg  hover:shadow-apple-lg transition-apple"
                     >
                       Cancel
                     </Button>
@@ -1109,7 +1021,7 @@ export default function ClubsPage() {
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                     <Button 
                       type="submit"
-                      className="rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                      className="rounded-lg "
                     >
                       {selectedClub ? "Save Changes" : "Create Club"}
                     </Button>
@@ -1121,7 +1033,7 @@ export default function ClubsPage() {
 
           {/* Reset Password Dialog */}
           <Dialog open={showResetPassword} onOpenChange={setShowResetPassword}>
-            <DialogContent className="p-0 glass-strong border-0 rounded-3xl shadow-apple-lg max-w-md">
+            <DialogContent className="p-0 border border-line bg-white rounded-xl shadow-apple-lg max-w-md">
               <form onSubmit={handleResetPassword}>
                 <DialogHeader className="relative bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 backdrop-blur-xl p-5 sm:p-6 border-b border-gray-200/50 dark:border-gray-700/50">
                   <DialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-xl sm:text-2xl">
@@ -1141,7 +1053,7 @@ export default function ClubsPage() {
                         <Input 
                           id="current-password" 
                           type="text" 
-                          className="pl-10 font-mono text-xs sm:text-sm rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                          className="pl-10 font-mono text-xs sm:text-sm rounded-lg  h-10 sm:h-11"
                           value={selectedClub?.password || ""}
                           readOnly
                         />
@@ -1156,7 +1068,7 @@ export default function ClubsPage() {
                         <Input 
                           id="new-password" 
                           type="password" 
-                          className="pl-10 rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                          className="pl-10 rounded-lg  h-10 sm:h-11"
                           placeholder="Enter new password" 
                           value={clubPassword}
                           onChange={(e) => setClubPassword(e.target.value)}
@@ -1172,7 +1084,7 @@ export default function ClubsPage() {
                         <Input
                           id="confirm-password-reset"
                           type="password"
-                          className="pl-10 rounded-2xl glass border-0 shadow-apple h-10 sm:h-11"
+                          className="pl-10 rounded-lg  h-10 sm:h-11"
                           placeholder="Confirm new password"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
@@ -1192,7 +1104,7 @@ export default function ClubsPage() {
                         setSelectedClub(null)
                         setShowResetPassword(false)
                       }}
-                      className="rounded-2xl glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                      className="rounded-lg  hover:shadow-apple-lg transition-apple"
                     >
                       Cancel
                     </Button>
@@ -1200,7 +1112,7 @@ export default function ClubsPage() {
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                     <Button 
                       type="submit"
-                      className="rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                      className="rounded-lg "
                     >
                       Reset Password
                     </Button>
@@ -1212,7 +1124,7 @@ export default function ClubsPage() {
 
           {/* Delete Confirmation Dialog */}
           <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-            <AlertDialogContent className="glass-strong border-0 rounded-3xl shadow-apple-lg">
+            <AlertDialogContent className="border border-line bg-white rounded-xl shadow-apple-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-base sm:text-lg">
                   Are you sure?
@@ -1225,13 +1137,13 @@ export default function ClubsPage() {
               <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                 <AlertDialogCancel 
                   onClick={() => setSelectedClub(null)}
-                  className="rounded-2xl glass border-0 shadow-apple mt-0"
+                  className="rounded-lg  mt-0"
                 >
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction 
                   onClick={handleDeleteClub} 
-                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-2xl shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-lg shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                 >
                   Delete
                 </AlertDialogAction>
@@ -1241,7 +1153,7 @@ export default function ClubsPage() {
 
           {/* Bulk Delete Confirmation Dialog */}
           <AlertDialog open={showBulkDeleteConfirm} onOpenChange={setShowBulkDeleteConfirm}>
-            <AlertDialogContent className="glass-strong border-0 rounded-3xl shadow-apple-lg">
+            <AlertDialogContent className="border border-line bg-white rounded-xl shadow-apple-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle className="bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent text-base sm:text-lg">
                   Delete {selectedClubs.size} Club(s)?
@@ -1254,14 +1166,14 @@ export default function ClubsPage() {
               <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                 <AlertDialogCancel 
                   disabled={isBulkActionLoading}
-                  className="rounded-2xl glass border-0 shadow-apple mt-0"
+                  className="rounded-lg  mt-0"
                 >
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => handleBulkClubAction('delete')}
                   disabled={isBulkActionLoading}
-                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-2xl shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-lg shadow-apple hover:shadow-apple-lg border-0 transition-apple"
                 >
                   {isBulkActionLoading ? (
                     <>
@@ -1294,7 +1206,7 @@ export default function ClubsPage() {
                     clubsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }
                 }}
-                className="h-14 w-14 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-apple-lg hover:shadow-apple-lg border-0 transition-apple flex items-center justify-center"
+                className="h-14 w-14 rounded-full bg-[#1B1464] text-white shadow-lg flex items-center justify-center"
                 size="icon"
               >
                 <ChevronDown className="h-6 w-6" />

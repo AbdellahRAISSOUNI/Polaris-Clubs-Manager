@@ -435,21 +435,21 @@ function AllReservationsContent() {
     switch (status.toLowerCase()) {
       case 'approved':
         return {
-          color: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-300 dark:border-green-700',
+          color: 'bg-white border-line text-[#127A4E]',
           icon: <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />,
           label: 'Approved',
           description: 'This reservation has been approved and is confirmed.'
         }
       case 'pending':
         return {
-          color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700',
+          color: 'bg-white border-line text-[#9A5B00]',
           icon: <Clock3 className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />,
           label: 'Pending',
           description: 'This reservation is awaiting approval from administrators.'
         }
       case 'rejected':
         return {
-          color: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700',
+          color: 'bg-white border-line text-[#B4282D]',
           icon: <X className="h-5 w-5 text-red-600 dark:text-red-400" />,
           label: 'Rejected',
           description: 'This reservation has been rejected by administrators.'
@@ -675,9 +675,9 @@ function AllReservationsContent() {
       <div className="flex flex-col space-y-4 sm:space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">All Clubs Calendar</h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              View and manage reservations from all clubs across the campus
+            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Requests</h1>
+            <p className="mt-1 max-w-xl text-[14px] text-graphite-2">
+              Every booking request from the clubs, ready to approve or decline.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-3 md:mt-0 w-full md:w-auto">
@@ -867,15 +867,15 @@ function AllReservationsContent() {
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
               <div className="flex items-center gap-1 sm:gap-2">
-                <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-green-500"></div>
+                <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#1F9D63]"></div>
                 <span>Approved</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-2">
-                <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-yellow-500"></div>
+                <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#F29D0C]"></div>
                 <span>Pending</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-2">
-                <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-red-500"></div>
+                <div className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#E5484D]"></div>
                 <span>Rejected</span>
               </div>
             </div>
@@ -1139,10 +1139,10 @@ function AllReservationsContent() {
                                 variant="outline"
                                 className={`text-[10px] ${
                                   reservation.status === "approved"
-                                    ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                                    ? "bg-white border-line border text-[#127A4E]"
                                     : reservation.status === "pending"
-                                      ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                      : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                                      ? "bg-white border-line border text-[#9A5B00]"
+                                      : "bg-white border-line border text-[#B4282D]"
                                 }`}
                               >
                                 {reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}
@@ -1361,10 +1361,10 @@ function AllReservationsContent() {
                                   variant="outline"
                                   className={`text-[10px] sm:text-xs ${
                                     reservation.status === "approved"
-                                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                                      ? "bg-white border-line border text-[#127A4E]"
                                       : reservation.status === "pending"
-                                        ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                        : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                                        ? "bg-white border-line border text-[#9A5B00]"
+                                        : "bg-white border-line border text-[#B4282D]"
                                   }`}
                                 >
                                   {reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}

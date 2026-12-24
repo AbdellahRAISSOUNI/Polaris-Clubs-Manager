@@ -54,9 +54,9 @@ export default function ContactPage() {
   const { theme } = useTheme()
   
   return (
-    <div className="container mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold mb-2">Contact Us</h1>
-      <p className="text-muted-foreground mb-8">Get in touch with our team members</p>
+    <div>
+      <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px]">Contact the office</h1>
+      <p className="mt-1 max-w-xl text-[14px] text-graphite-2 mb-6">The people at the student office who handle room requests.</p>
       
       <div className="w-full max-w-5xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

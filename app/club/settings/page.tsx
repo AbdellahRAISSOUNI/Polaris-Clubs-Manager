@@ -44,8 +44,8 @@ export default function SettingsPage() {
   }, [])
 
   return (
-    <div className="container mx-auto py-6">
-      <h1 className="text-3xl font-bold tracking-tight mb-6">Account Settings</h1>
+    <div>
+      <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-graphite sm:text-[24px] mb-6">Settings</h1>
       
       <div className="grid gap-6">
         <Card>
@@ -114,27 +114,6 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
         
-        <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
-          <CardHeader>
-            <CardTitle>Development Notice</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-lg text-muted-foreground mb-4">
-              This page is currently under development. More settings options will be available soon.
-            </p>
-            <p className="text-muted-foreground mb-4">
-              Abdellah Raissouni is working on making it awesome! 🚀
-            </p>
-            <a 
-              href="https://www.linkedin.com/in/abdellah-raissouni/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              Connect on LinkedIn <ExternalLink className="ml-1 h-3 w-3" />
-            </a>
-          </CardContent>
-        </Card>
       </div>
     </div>
   )
