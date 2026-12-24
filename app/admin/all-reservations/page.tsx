@@ -1448,6 +1448,7 @@ function AllReservationsContent() {
                 : `${format(new Date(selectedReservation.start_time), "h:mm a")} - ${format(new Date(selectedReservation.end_time), "h:mm a")}`,
               clubName: selectedReservation.club_name || "Unknown Club",
               clubLogo: `/api/clubs/${selectedReservation.club_id}/image`,
+              clubId: selectedReservation.club_id,
               isFullDay: selectedReservation.is_full_day,
               location: selectedReservation.space_name
             }}

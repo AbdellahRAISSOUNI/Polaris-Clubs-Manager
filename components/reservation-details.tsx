@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { MapPin } from "lucide-react"
+import { ClubMark } from "@/components/ade/brand"
 
 interface ReservationDetailsProps {
   reservation: {
@@ -38,6 +39,7 @@ interface ReservationDetailsProps {
     time: string;
     clubName: string;
     clubLogo?: string;
+    clubId?: string;
     isFullDay?: boolean;
     message?: string;
     location?: string;
@@ -56,7 +58,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   const status = (reservation.status || "").toLowerCase()
-  const statusLabel = status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"
+  const statusLabel = status === "pending" ? "Waiting" : status === "rejected" ? "Declined" : status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"
   const statusPillClass =
     status === "approved"
       ? "bg-white border-line border text-[#127A4E]"
@@ -234,7 +236,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
   return (
     <>
       <Dialog open={true} onOpenChange={onClose}>
-        <DialogContent className="p-0 overflow-hidden w-[100dvw] h-[100dvh] max-w-none rounded-none sm:rounded-xl sm:h-[90vh] sm:max-h-[90vh] sm:max-w-[540px] [&>button.absolute.right-4.top-4]:hidden" style={{ maxHeight: '100dvh' }}>
+        <DialogContent className="p-0 overflow-hidden w-[100dvw] h-[100dvh] max-w-none rounded-none sm:rounded-xl sm:h-auto sm:max-h-[90vh] sm:max-w-[540px] border-line [&>button.absolute.right-4.top-4]:hidden" style={{ maxHeight: '100dvh' }}>
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -242,24 +244,13 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
             className="flex h-full flex-col min-h-0" 
             style={{ height: '100%', maxHeight: '100%' }}
           >
-            <DialogHeader className="shrink-0 p-5 sm:p-6 border-b border-white/10 dark:border-white/5 bg-gradient-to-r from-white/50 to-transparent dark:from-gray-900/50 backdrop-blur-xl">
+            <DialogHeader className="shrink-0 p-5 sm:p-6 border-b border-line bg-white">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  {reservation.clubLogo ? (
-                    <div className="relative">
-                      <img
-                        src={reservation.clubLogo}
-                        alt={reservation.clubName}
-                        className="h-14 w-14 sm:h-12 sm:w-12 rounded-lg object-cover ring-2 ring-white/30 dark:ring-gray-800/50 flex-shrink-0 shadow-apple"
-                      />
-                      <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
-                    </div>
-                  ) : (
-                    <div className="h-14 w-14 sm:h-12 sm:w-12 rounded-lg bg-paper ring-2 ring-white/30 dark:ring-gray-800/50 flex-shrink-0 shadow-apple backdrop-blur-sm" />
-                  )}
+                  <ClubMark id={reservation.clubId || reservation.clubName} name={reservation.clubName} size={44} />
 
                   <div className="min-w-0">
-                    <DialogTitle className="text-xl sm:text-2xl font-semibold leading-tight line-clamp-2 bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">
+                    <DialogTitle className="text-[20px] font-semibold leading-tight tracking-[-0.015em] text-graphite line-clamp-2">
                       {reservation.title}
                     </DialogTitle>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -278,7 +269,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg glass border-0 shadow-apple hover:shadow-apple-lg transition-apple"
+                    className="h-9 w-9 rounded-lg text-graphite-2 hover:bg-paper"
                     onClick={onClose}
                     aria-label="Close"
                   >
@@ -327,19 +318,19 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                 className="space-y-4"
               >
                 {/* When / Where */}
-                <div className="rounded-xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl">
+                <div className="rounded-xl border border-line bg-white p-5">
                   <div className="grid grid-cols-1 gap-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
-                        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-2">Date</div>
-                        <div className="text-base font-semibold">{reservation.date.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</div>
+                        <div className="text-[13px] text-graphite-3 mb-2">Date</div>
+                        <div className="text-[15px] font-medium text-graphite">{reservation.date.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</div>
                       </div>
                       <div className="text-right flex-1">
-                        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-2">Time</div>
-                        <div className="text-base font-semibold">
+                        <div className="text-[13px] text-graphite-3 mb-2">Time</div>
+                        <div className="text-[15px] font-medium text-graphite">
                           {reservation.isFullDay ? (
                             <Badge variant="outline" className="rounded-full px-3 py-1 text-xs glass border-0">
-                              Full Day
+                              All day
                             </Badge>
                           ) : (
                             reservation.time
@@ -349,9 +340,9 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     </div>
 
                     {reservation.location && (
-                      <div className="pt-4 border-t border-white/10 dark:border-white/5">
-                        <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-2">Location</div>
-                        <div className="text-base font-semibold flex items-center gap-2">
+                      <div className="pt-4 border-t border-line">
+                        <div className="text-[13px] text-graphite-3 mb-2">Location</div>
+                        <div className="text-[15px] font-medium text-graphite flex items-center gap-2">
                           <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                           <span className="break-words">{reservation.location}</span>
                         </div>
@@ -366,10 +357,10 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="rounded-xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl"
+                    className="rounded-xl border border-line bg-white p-5"
                   >
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-3">
-                      {status === "rejected" ? "Rejection Reason" : "Admin Message"}
+                    <div className="text-[13px] text-graphite-3 mb-3">
+                      {status === "rejected" ? "Why it was declined" : "Note from the office"}
                     </div>
                     <div className="text-sm leading-relaxed text-foreground/90">{reservation.message}</div>
                   </motion.div>
@@ -383,12 +374,12 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                     transition={{ delay: 0.2 }}
                     className="space-y-4"
                   >
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground font-medium px-1">
+                    <div className="text-[13px] text-graphite-3 px-1">
                       Decision
                     </div>
 
                     {/* Shared message input */}
-                    <div className="rounded-xl glass border-0 shadow-apple p-5 sm:p-6 backdrop-blur-xl">
+                    <div className="rounded-xl border border-line bg-white p-5">
                       <Label htmlFor="decision-message" className="text-xs font-medium text-muted-foreground mb-3 block">
                         Message to the club (optional)
                       </Label>
@@ -397,7 +388,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                         placeholder="Add a note for the club (optional)"
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        className="min-h-[100px] text-sm resize-none rounded-lg glass border-0 shadow-apple bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm focus:bg-white dark:focus:bg-gray-900/70 transition-apple"
+                        className="min-h-[100px] text-sm resize-none rounded-lg border-line bg-white"
                       />
                     </div>
 
@@ -408,7 +399,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                           type="button"
                           onClick={handleApprove}
                           disabled={isSubmitting}
-                          className="w-full h-12 text-base font-semibold rounded-lg bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                          className="w-full h-11 text-[14px] font-medium rounded-lg bg-[#1B1464] hover:bg-[#15104f] text-white border-0"
                         >
                           {isSubmitting ? (
                             <>
@@ -416,7 +407,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                               Approving...
                             </>
                           ) : (
-                            "Approve Reservation"
+                            "Approve"
                           )}
                         </Button>
                       </motion.div>
@@ -426,15 +417,15 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                           variant="destructive"
                           onClick={handleReject}
                           disabled={isSubmitting}
-                          className="w-full h-12 text-base font-semibold rounded-lg bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-apple hover:shadow-apple-lg border-0 transition-apple"
+                          className="w-full h-11 text-[14px] font-medium rounded-lg bg-white border border-line text-[#B4282D] hover:bg-paper"
                         >
                           {isSubmitting ? (
                             <>
                               <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                              Rejecting...
+                              Declining...
                             </>
                           ) : (
-                            "Reject Reservation"
+                            "Decline"
                           )}
                         </Button>
                       </motion.div>
@@ -455,7 +446,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                       variant="outline"
                       onClick={() => setShowDeleteConfirm(true)}
                       disabled={isSubmitting}
-                      className="w-full h-12 rounded-lg text-red-600 dark:text-red-400 border-0 glass border-red-200/50 dark:border-red-800/50 hover:bg-red-50/80 dark:hover:bg-red-950/30 hover:text-red-700 dark:hover:text-red-300 shadow-apple hover:shadow-apple-lg transition-apple backdrop-blur-sm"
+                      className="w-full h-10 rounded-lg text-[13px] text-[#B4282D] border-0 bg-transparent hover:bg-paper"
                     >
                       {isSubmitting ? (
                         <>
@@ -465,7 +456,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
                       ) : (
                         <>
                           <Trash2 className="h-4 w-4 mr-2" />
-                          Delete reservation
+                          Delete booking
                         </>
                       )}
                     </Button>
@@ -481,7 +472,7 @@ export function ReservationDetails({ reservation, onClose, onStatusChange }: Res
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent className="max-w-[90vw] sm:max-w-[400px] p-5 sm:p-6 border border-line bg-white rounded-xl shadow-apple-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg sm:text-xl font-semibold">Delete Reservation?</AlertDialogTitle>
+            <AlertDialogTitle className="text-lg sm:text-xl font-semibold">Delete this booking?</AlertDialogTitle>
             <AlertDialogDescription className="text-xs sm:text-sm text-muted-foreground mt-2">
               This action cannot be undone. This will permanently delete the reservation
               for "{reservation.title}" on {reservation.date.toLocaleDateString()}.

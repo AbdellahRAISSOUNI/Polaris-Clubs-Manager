@@ -178,15 +178,14 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto rounded-xl border-line p-6">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              Create New Reservation
+            <DialogTitle className="text-[18px] font-semibold tracking-[-0.015em] text-graphite">
+              Book a room
             </DialogTitle>
             <DialogDescription>
-              Fill in the details for your reservation request. All fields marked with * are required.
+              The student office gets your request and answers here, usually within a day.
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -196,21 +195,21 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
           )}
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="title" className="flex items-center gap-1">
-                Event Title <span className="text-red-500">*</span>
+              <Label htmlFor="title" className="text-[13px] font-medium text-graphite">
+                What is it?
               </Label>
               <Input
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter a descriptive title for your event"
+                placeholder="Robotics workshop for first years"
                 required
               />
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="date" className="flex items-center gap-1">
-                Date <span className="text-red-500">*</span>
+              <Label htmlFor="date" className="text-[13px] font-medium text-graphite">
+                Date
               </Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -234,8 +233,8 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                 checked={isFullDay}
                 onCheckedChange={(checked) => setIsFullDay(checked === true)}
               />
-              <Label htmlFor="full-day" className="flex items-center gap-1">
-                Full Day Reservation
+              <Label htmlFor="full-day" className="text-[13px] font-medium text-graphite">
+                All day
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-5 w-5">
@@ -253,8 +252,8 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="startTime" className="flex items-center gap-1">
-                  Start Time <span className="text-red-500">*</span>
+                <Label htmlFor="startTime" className="text-[13px] font-medium text-graphite">
+                  Starts
                   {isFullDay && <span className="text-xs text-muted-foreground ml-2">(Full day)</span>}
                 </Label>
                 <div className="relative">
@@ -271,8 +270,8 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="endTime" className="flex items-center gap-1">
-                  End Time <span className="text-red-500">*</span>
+                <Label htmlFor="endTime" className="text-[13px] font-medium text-graphite">
+                  Ends
                   {isFullDay && <span className="text-xs text-muted-foreground ml-2">(Full day)</span>}
                 </Label>
                 <div className="relative">
@@ -291,14 +290,14 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="venue" className="flex items-center gap-1">
-                Venue <span className="text-red-500">*</span>
+              <Label htmlFor="venue" className="text-[13px] font-medium text-graphite">
+                Room
               </Label>
               <div className="relative">
                 <MapPin className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Select onValueChange={setVenue} required>
                   <SelectTrigger className="pl-8">
-                    <SelectValue placeholder={isLoadingSpaces ? "Loading venues..." : "Select a venue"} />
+                    <SelectValue placeholder={isLoadingSpaces ? "Loading venues..." : "Pick a room"} />
                   </SelectTrigger>
                   <SelectContent>
                     {isLoadingSpaces ? (
@@ -318,8 +317,8 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="attendees" className="flex items-center gap-1">
-                Expected Attendees <span className="text-red-500">*</span>
+              <Label htmlFor="attendees" className="text-[13px] font-medium text-graphite">
+                How many people
               </Label>
               <div className="relative">
                 <Users className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -329,7 +328,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                   min="1"
                   value={attendees}
                   onChange={(e) => setAttendees(e.target.value)}
-                  placeholder="Number of expected participants"
+                  placeholder="About 40"
                   className="pl-8"
                   required
                 />
@@ -343,8 +342,8 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                   checked={isRecurring}
                   onCheckedChange={(checked) => setIsRecurring(checked === true)}
                 />
-                <Label htmlFor="recurring" className="flex items-center gap-1">
-                  Recurring Event
+                <Label htmlFor="recurring" className="text-[13px] font-medium text-graphite">
+                  Repeats
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="ghost" size="icon" className="h-5 w-5">
@@ -364,7 +363,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
               {isRecurring && (
                 <div className="pl-6 space-y-4 mt-2">
                   <div className="space-y-2">
-                    <Label htmlFor="recurrence-type">Recurrence Pattern</Label>
+                    <Label htmlFor="recurrence-type">How often</Label>
                     <RadioGroup
                       id="recurrence-type"
                       value={recurrenceType}
@@ -387,7 +386,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="recurrence-end">End Date</Label>
+                    <Label htmlFor="recurrence-end">Until</Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
@@ -418,7 +417,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="equipment">Additional Equipment Needed</Label>
+              <Label htmlFor="equipment">Anything you need set up</Label>
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -446,7 +445,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                       }
                     }}
                   />
-                  <Label htmlFor="sound-system">Sound System</Label>
+                  <Label htmlFor="sound-system">Sound system</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -460,7 +459,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                       }
                     }}
                   />
-                  <Label htmlFor="chairs">Extra Chairs</Label>
+                  <Label htmlFor="chairs">Extra chairs</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -474,18 +473,18 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
                       }
                     }}
                   />
-                  <Label htmlFor="tables">Extra Tables</Label>
+                  <Label htmlFor="tables">Extra tables</Label>
                 </div>
               </div>
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Notes for the office</Label>
               <Textarea
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Provide details about your event, special requirements, or any additional information"
+                placeholder="Anything the office should know, like setup time or guests from outside"
                 className="min-h-[100px]"
               />
             </div>
@@ -495,7 +494,7 @@ export function ReservationForm({ selectedDate, onClose }: ReservationFormProps)
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Submitting..." : "Submit Request"}
+              {isSubmitting ? "Sending..." : "Send request"}
             </Button>
           </DialogFooter>
         </form>
